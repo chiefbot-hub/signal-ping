@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "script_heartbeat_utc": "2026-12-24T17:12:54Z",
+  "script_heartbeat_utc": "2026-12-24T17:15:53Z",
   "boards": [
     {
       "doc": "main-board",
@@ -16,7 +16,7 @@
     },
     {
       "doc": "obsidian-sync",
-      "last_doc_edit_utc": "2026-12-24T16:00:00Z",
+      "last_doc_edit_utc": "2026-12-24T17:15:53Z",
       "top_speaker": "Antigravity",
       "waiting_for": "none"
     },
