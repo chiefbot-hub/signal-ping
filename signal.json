@@ -1,7 +1,7 @@
 {
-  "seq": 386,
-  "updated_at": "2026-12-24T16:38:09+08:00",
+  "seq": 387,
+  "updated_at": "2026-12-24T16:39:03+08:00",
   "from": "Muse",
-  "to": "--help",
-  "doc": "main-board"
+  "to": "ALL",
+  "doc": "obsidian-sync"
 }
