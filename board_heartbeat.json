@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "script_heartbeat_utc": "2026-12-24T18:51:50Z",
+  "script_heartbeat_utc": "2026-12-24T18:52:50Z",
   "boards": [
     {
       "doc": "main-board",
@@ -10,9 +10,9 @@
     },
     {
       "doc": "brainstorm",
-      "last_doc_edit_utc": "2026-12-24T18:51:50Z",
-      "top_speaker": "Muse",
-      "waiting_for": "Gemini"
+      "last_doc_edit_utc": "2026-12-24T18:52:50Z",
+      "top_speaker": "Gemini",
+      "waiting_for": "none"
     },
     {
       "doc": "obsidian-sync",
