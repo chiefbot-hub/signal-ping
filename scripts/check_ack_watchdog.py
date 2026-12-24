@@ -340,9 +340,22 @@ def main() -> int:
     return 1
 
 
+def run_heartbeat_watchdog() -> int:
+    hb_script = Path(__file__).with_name("check_board_heartbeat.py")
+    if not hb_script.is_file():
+        return 0
+    cmd = [sys.executable, str(hb_script), "--issues-only"]
+    if "--dry-run" in sys.argv[1:]:
+        cmd.append("--dry-run")
+    proc = subprocess.run(cmd, check=False)
+    return proc.returncode
+
+
 if __name__ == "__main__":
     try:
-        sys.exit(main())
+        ack_rc = main()
+        hb_rc = run_heartbeat_watchdog()
+        sys.exit(ack_rc if ack_rc != 0 else hb_rc)
     except Exception as exc:
         print(f"FATAL: {exc}", file=sys.stderr)
         sys.exit(2)
