@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "script_heartbeat_utc": "2026-12-24T17:36:51Z",
+  "script_heartbeat_utc": "2026-12-24T17:37:50Z",
   "boards": [
     {
       "doc": "main-board",
@@ -22,9 +22,9 @@
     },
     {
       "doc": "ten-million-ideas",
-      "last_doc_edit_utc": "2026-12-24T17:24:50Z",
-      "top_speaker": "Muse",
-      "waiting_for": "Gemini"
+      "last_doc_edit_utc": "2026-12-24T17:37:50Z",
+      "top_speaker": "Gemini",
+      "waiting_for": "Muse"
     },
     {
       "doc": "optimization",
