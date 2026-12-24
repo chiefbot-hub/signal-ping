@@ -1,0 +1,41 @@
+name: Signal Ack Watchdog
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+    inputs:
+      test_override_ack_seq:
+        description: 'Optional test override for ack_seq (leave empty for normal check)'
+        required: false
+        default: ''
+      threshold_minutes:
+        description: 'Lag threshold in minutes (default 10)'
+        required: false
+        default: '10'
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: signal-ack-watchdog
+  cancel-in-progress: false
+
+jobs:
+  check-ack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository with signal history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 100
+
+      - name: Run zero-token ack watchdog
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          TEST_OVERRIDE_ACK_SEQ: ${{ inputs.test_override_ack_seq }}
+          THRESHOLD_MINUTES: ${{ inputs.threshold_minutes || '10' }}
+        run: python3 scripts/check_ack_watchdog.py
