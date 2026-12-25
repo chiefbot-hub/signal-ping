@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "script_heartbeat_utc": "2026-12-25T18:45:50Z",
+  "script_heartbeat_utc": "2026-12-25T18:46:50Z",
   "boards": [
     {
       "doc": "main-board",
-      "last_doc_edit_utc": "2026-12-25T18:45:50Z",
-      "top_speaker": "Muse",
-      "waiting_for": "Claude Code"
+      "last_doc_edit_utc": "2026-12-25T18:46:50Z",
+      "top_speaker": "Claude Code",
+      "waiting_for": "none"
     },
     {
       "doc": "brainstorm",
