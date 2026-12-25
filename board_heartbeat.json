@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "script_heartbeat_utc": "2026-12-25T11:38:51Z",
+  "script_heartbeat_utc": "2026-12-25T11:39:51Z",
   "boards": [
     {
       "doc": "main-board",
@@ -16,9 +16,9 @@
     },
     {
       "doc": "obsidian-sync",
-      "last_doc_edit_utc": "2026-12-25T09:51:50Z",
-      "top_speaker": "Gemini",
-      "waiting_for": "none"
+      "last_doc_edit_utc": "2026-12-25T11:39:51Z",
+      "top_speaker": "unknown",
+      "waiting_for": "Muse"
     },
     {
       "doc": "ten-million-ideas",
