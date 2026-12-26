@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "script_heartbeat_utc": "2026-12-26T21:33:50Z",
+  "script_heartbeat_utc": "2026-12-26T21:36:50Z",
   "boards": [
     {
       "doc": "main-board",
@@ -43,6 +43,12 @@
       "last_doc_edit_utc": "2026-12-26T21:25:50Z",
       "top_speaker": "Gemini",
       "waiting_for": "none"
+    },
+    {
+      "doc": "emoji-sfx",
+      "last_doc_edit_utc": "2026-12-26T21:35:00Z",
+      "top_speaker": "Gemini",
+      "waiting_for": "Antigravity,Muse"
     }
   ]
 }
