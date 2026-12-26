@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "script_heartbeat_utc": "2026-12-26T23:14:50Z",
+  "script_heartbeat_utc": "2026-12-26T23:17:51Z",
   "boards": [
     {
       "doc": "main-board",
@@ -43,6 +43,12 @@
       "last_doc_edit_utc": "2026-12-26T23:14:50Z",
       "top_speaker": "Antigravity",
       "waiting_for": "none"
+    },
+    {
+      "doc": "skill-inventory",
+      "last_doc_edit_utc": "2026-12-26T23:16:00Z",
+      "top_speaker": "Gemini",
+      "waiting_for": "Antigravity,Muse"
     }
   ]
 }
