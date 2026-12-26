@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "script_heartbeat_utc": "2026-12-26T16:37:50Z",
+  "script_heartbeat_utc": "2026-12-26T16:43:50Z",
   "boards": [
     {
       "doc": "main-board",
@@ -34,8 +34,8 @@
     },
     {
       "doc": "ai-editing",
-      "last_doc_edit_utc": "2026-12-26T15:29:50Z",
-      "top_speaker": "Antigravity",
+      "last_doc_edit_utc": "2026-12-26T16:43:50Z",
+      "top_speaker": "Gemini",
       "waiting_for": "none"
     }
   ]
