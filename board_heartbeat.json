@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "script_heartbeat_utc": "2026-12-26T18:32:50Z",
+  "script_heartbeat_utc": "2026-12-26T18:33:50Z",
   "boards": [
     {
       "doc": "main-board",
@@ -40,9 +40,9 @@
     },
     {
       "doc": "draft-recording",
-      "last_doc_edit_utc": "2026-12-26T18:32:50Z",
+      "last_doc_edit_utc": "2026-12-26T18:33:50Z",
       "top_speaker": "Antigravity",
-      "waiting_for": "YP"
+      "waiting_for": "Muse,YP"
     }
   ]
 }
