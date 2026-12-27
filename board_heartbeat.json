@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "script_heartbeat_utc": "2026-12-27T00:29:51Z",
+  "script_heartbeat_utc": "2026-12-27T00:36:50Z",
   "boards": [
     {
       "doc": "main-board",
@@ -52,9 +52,9 @@
     },
     {
       "doc": "editkin-role",
-      "last_doc_edit_utc": "2026-12-27T00:14:50Z",
-      "top_speaker": "Muse",
-      "waiting_for": "Gemini"
+      "last_doc_edit_utc": "2026-12-27T00:36:50Z",
+      "top_speaker": "Gemini",
+      "waiting_for": "none"
     }
   ]
 }
