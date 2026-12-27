@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "script_heartbeat_utc": "2026-12-27T05:05:50Z",
+  "script_heartbeat_utc": "2026-12-27T05:08:53Z",
   "boards": [
     {
       "doc": "main-board",
@@ -40,15 +40,15 @@
     },
     {
       "doc": "emoji-sfx",
-      "last_doc_edit_utc": "2026-12-27T05:02:51Z",
-      "top_speaker": "Muse",
-      "waiting_for": "Gemini"
+      "last_doc_edit_utc": "2026-12-27T05:08:53Z",
+      "top_speaker": "Gemini",
+      "waiting_for": "none"
     },
     {
       "doc": "skill-inventory",
-      "last_doc_edit_utc": "2026-12-27T05:05:50Z",
-      "top_speaker": "Antigravity",
-      "waiting_for": "Muse,YP"
+      "last_doc_edit_utc": "2026-12-27T05:08:53Z",
+      "top_speaker": "Muse",
+      "waiting_for": "Antigravity"
     },
     {
       "doc": "editkin-role",
