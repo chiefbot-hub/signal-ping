@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "script_heartbeat_utc": "2026-12-27T05:42:50Z",
+  "script_heartbeat_utc": "2026-12-27T05:45:51Z",
   "boards": [
     {
       "doc": "main-board",
@@ -40,9 +40,9 @@
     },
     {
       "doc": "emoji-sfx",
-      "last_doc_edit_utc": "2026-12-27T05:08:53Z",
-      "top_speaker": "Gemini",
-      "waiting_for": "none"
+      "last_doc_edit_utc": "2026-12-27T05:45:51Z",
+      "top_speaker": "Muse",
+      "waiting_for": "Antigravity"
     },
     {
       "doc": "skill-inventory",
