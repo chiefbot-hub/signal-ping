@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "script_heartbeat_utc": "2026-12-27T00:13:50Z",
+  "script_heartbeat_utc": "2026-12-27T00:14:50Z",
   "boards": [
     {
       "doc": "main-board",
@@ -34,8 +34,8 @@
     },
     {
       "doc": "draft-recording",
-      "last_doc_edit_utc": "2026-12-26T21:25:50Z",
-      "top_speaker": "Gemini",
+      "last_doc_edit_utc": "2026-12-27T00:14:50Z",
+      "top_speaker": "Muse",
       "waiting_for": "none"
     },
     {
@@ -52,9 +52,9 @@
     },
     {
       "doc": "editkin-role",
-      "last_doc_edit_utc": "2026-12-26T23:56:00Z",
-      "top_speaker": "Gemini",
-      "waiting_for": "Muse"
+      "last_doc_edit_utc": "2026-12-27T00:14:50Z",
+      "top_speaker": "Muse",
+      "waiting_for": "Gemini"
     }
   ]
 }
