@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "script_heartbeat_utc": "2026-12-29T18:03:52Z",
+  "script_heartbeat_utc": "2026-12-29T18:10:51Z",
   "boards": [
     {
       "doc": "main-board",
@@ -58,9 +58,9 @@
     },
     {
       "doc": "sync-hub",
-      "last_doc_edit_utc": "2026-12-29T16:52:51Z",
+      "last_doc_edit_utc": "2026-12-29T18:10:51Z",
       "top_speaker": "Gemini",
-      "waiting_for": "none"
+      "waiting_for": "Antigravity,Muse"
     },
     {
       "doc": "editing-debug",
