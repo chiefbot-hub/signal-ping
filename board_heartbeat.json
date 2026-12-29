@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "script_heartbeat_utc": "2026-12-29T18:23:50Z",
+  "script_heartbeat_utc": "2026-12-29T18:25:50Z",
   "boards": [
     {
       "doc": "main-board",
@@ -58,15 +58,15 @@
     },
     {
       "doc": "sync-hub",
-      "last_doc_edit_utc": "2026-12-29T18:23:50Z",
-      "top_speaker": "Muse",
+      "last_doc_edit_utc": "2026-12-29T18:25:50Z",
+      "top_speaker": "Gemini",
       "waiting_for": "none"
     },
     {
       "doc": "editing-debug",
-      "last_doc_edit_utc": "2026-12-29T18:21:50Z",
-      "top_speaker": "Antigravity",
-      "waiting_for": "Gemini,YP"
+      "last_doc_edit_utc": "2026-12-29T18:25:50Z",
+      "top_speaker": "Gemini",
+      "waiting_for": "none"
     }
   ]
 }
