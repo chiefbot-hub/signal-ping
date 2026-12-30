@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "script_heartbeat_utc": "2026-12-30T21:59:50Z",
+  "script_heartbeat_utc": "2026-12-30T22:09:50Z",
   "boards": [
     {
       "doc": "main-board",
-      "last_doc_edit_utc": "2026-12-30T21:57:51Z",
+      "last_doc_edit_utc": "2026-12-30T22:09:50Z",
       "top_speaker": "Antigravity",
-      "waiting_for": "YP",
+      "waiting_for": "none",
       "pending": []
     },
     {
