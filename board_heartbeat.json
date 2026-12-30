@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
-  "script_heartbeat_utc": "2026-12-30T09:26:50Z",
+  "script_heartbeat_utc": "2026-12-30T09:34:51Z",
   "boards": [
     {
       "doc": "main-board",
-      "last_doc_edit_utc": "2026-12-30T09:26:50Z",
-      "top_speaker": "Muse",
+      "last_doc_edit_utc": "2026-12-30T09:34:51Z",
+      "top_speaker": "YP",
       "waiting_for": "Gemini",
       "pending": [
         {
           "role": "Gemini",
-          "from": "Muse",
-          "since_utc": "2026-12-30T09:27:00Z",
+          "from": "YP",
+          "since_utc": "2026-12-30T09:33:00Z",
           "is_top": true
         }
       ]
@@ -46,14 +46,14 @@
     },
     {
       "doc": "ai-editing",
-      "last_doc_edit_utc": "2026-12-30T09:17:51Z",
+      "last_doc_edit_utc": "2026-12-30T09:34:51Z",
       "top_speaker": "YP",
-      "waiting_for": "ALL",
+      "waiting_for": "Antigravity",
       "pending": [
         {
-          "role": "ALL",
+          "role": "Antigravity",
           "from": "YP",
-          "since_utc": "2026-12-30T09:26:50Z",
+          "since_utc": "2026-12-30T09:31:00Z",
           "is_top": true
         }
       ]
