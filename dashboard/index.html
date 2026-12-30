@@ -7,7 +7,7 @@
 
   <!-- PWA & iOS / Android 獨立 App 設定（無網址列全螢幕＋專屬桌面圖示） -->
   <meta name="theme-color" content="#6E68B0" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#2B264A" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#262335" media="(prefers-color-scheme: dark)" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -214,78 +214,91 @@
 
     @media (prefers-color-scheme: dark) {
       :root, body.theme-kr {
-        --bg-outer: #110F1D;
-        --bg-page: #181626;
-        --bg-header-a: #2B264A;
-        --bg-header-b: #3B3463;
-        --header-text: #F4F2FF;
-        --header-sub: rgba(236, 232, 255, 0.78);
-        --header-btn-bg: rgba(255, 255, 255, 0.14);
-        --bg-surface: #221F35;
-        --bg-inset: #191628;
-        --text-primary: #F2F0FA;
-        --text-secondary: #CFCBE3;
-        --text-muted: #9A94B8;
-        --border-subtle: rgba(186, 178, 235, 0.14);
-        --card-team: #3B2719;
-        --card-decide: #3D1F2D;
-        --card-read: #38311A;
-        --card-done: #242138;
-        --edge-ink: rgba(196, 188, 245, 0.16);
-        --edge-strong: rgba(212, 206, 255, 0.3);
+        --bg-outer: #121116;
+        --bg-page: #17161D;
+        --bg-header-a: #262335;
+        --bg-header-b: #2F2B42;
+        --header-text: #F4F2F8;
+        --header-sub: rgba(226, 222, 240, 0.72);
+        --header-btn-bg: rgba(255, 255, 255, 0.10);
+        --bg-surface: #191721;
+        --bg-inset: #13111A;
+        --text-primary: #F4F2F8;
+        --text-secondary: #ABA6BD;
+        --text-muted: #847E9A;
+        --border-subtle: rgba(212, 206, 255, 0.08);
+        --card-team: #211F2A;
+        --card-decide: #211F2A;
+        --card-read: #211F2A;
+        --card-done: #211F2A;
+        --edge-ink: rgba(212, 206, 255, 0.08);
+        --edge-strong: rgba(212, 206, 255, 0.16);
         --tactile-shadow: 0 4px 16px -3px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.3);
         --tactile-hover: 0 8px 22px -4px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.35);
         --pill-shadow: 0 2px 6px -1px rgba(0, 0, 0, 0.35);
-        --accent-bg: #8178CE;
-        --accent-text: #FFFFFF;
-        --pill-bg: #26233B;
-        --pill-text: #D7D3EB;
-        --pill-active-bg: #8178CE;
-        --pill-active-text: #FFFFFF;
-        --badge-team-bg: rgba(255, 168, 92, 0.18);
-        --badge-team-text: #FFC28A;
-        --badge-decide-bg: rgba(235, 141, 176, 0.2);
-        --badge-decide-text: #FFB8D2;
-        --badge-read-bg: rgba(240, 210, 100, 0.18);
-        --badge-read-text: #F7DF84;
-        --badge-done-bg: rgba(171, 164, 207, 0.18);
-        --badge-done-text: #C9C3E8;
-        --note-text: #B8B0F2;
+        --accent-bg: #A99FF0;
+        --accent-text: #14121D;
+        --pill-bg: #262333;
+        --pill-text: #CFC9E2;
+        --pill-active-bg: #A99FF0;
+        --pill-active-text: #14121D;
+        --badge-team-bg: rgba(242, 166, 110, 0.16);
+        --badge-team-text: #F7C49E;
+        --badge-decide-bg: rgba(239, 160, 190, 0.16);
+        --badge-decide-text: #F5C1D5;
+        --badge-read-bg: rgba(232, 206, 120, 0.15);
+        --badge-read-text: #F0DC9B;
+        --badge-done-bg: rgba(155, 147, 199, 0.15);
+        --badge-done-text: #C4BEDE;
+        --note-text: #CFC8FA;
       }
       .app-shell { box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.6); }
-      .cmd-bar { border-bottom-color: rgba(255, 255, 255, 0.1); }
-      .header-pill { border-color: rgba(255, 255, 255, 0.22); }
+      .cmd-bar { border-bottom-color: rgba(212, 206, 255, 0.10); }
+      .header-pill { border-color: rgba(212, 206, 255, 0.18); }
+      .accent-btn { font-weight: 700; border-color: rgba(169, 159, 240, 0.35); }
+      .card-team { border-left: 3.5px solid #F2A66E; }
+      .card-decide { border-left: 3.5px solid #EFA0BE; }
+      .card-read { border-left: 3.5px solid #E8CE78; }
+      .card-done { border-left: 3.5px solid rgba(155, 147, 199, 0.75); }
+      .badge-team { border-color: rgba(242, 166, 110, 0.28); }
+      .badge-decide { border-color: rgba(239, 160, 190, 0.28); }
+      .badge-read { border-color: rgba(232, 206, 120, 0.26); }
+      .badge-done { border-color: rgba(155, 147, 199, 0.26); }
+      .dot-team { background-color: #F2A66E; border-color: #F2A66E; }
+      .dot-decide { background-color: #EFA0BE; border-color: #EFA0BE; }
+      .dot-read { background-color: #E8CE78; border-color: #E8CE78; }
+      .dot-done { background-color: #9B93C7; border-color: #9B93C7; opacity: 0.75; }
       .id-chip {
-        background-color: rgba(255, 255, 255, 0.12);
-        border-color: rgba(255, 255, 255, 0.16);
-        color: #EAE6FF;
+        background-color: rgba(255, 255, 255, 0.10);
+        border-color: rgba(212, 206, 255, 0.14);
+        color: #EFEBF8;
       }
       .open-btn {
-        background-color: rgba(255, 255, 255, 0.12);
-        border-color: rgba(255, 255, 255, 0.18);
+        background-color: rgba(255, 255, 255, 0.10);
+        border-color: rgba(212, 206, 255, 0.14);
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
-        color: var(--text-primary);
+        color: #EFEBF8;
       }
-      .open-btn:hover { background-color: rgba(255, 255, 255, 0.2); }
-      .done-row:hover { background-color: rgba(255, 255, 255, 0.06); }
+      .open-btn:hover { background-color: rgba(255, 255, 255, 0.18); }
+      .done-row:hover { background-color: rgba(255, 255, 255, 0.05); }
       .modal-backdrop { background: rgba(8, 6, 18, 0.72); }
       .target-pill {
-        background-color: #2A2640;
-        border-color: var(--edge-ink);
-        color: var(--text-secondary);
+        background-color: rgba(169, 159, 240, 0.15);
+        border-color: rgba(212, 206, 255, 0.12);
+        color: #CFC8FA;
       }
-      #detail-sheet[data-cat="team"]   #d-header { border-bottom-color: rgba(255, 168, 92, 0.22); }
-      #detail-sheet[data-cat="decide"] #d-header { border-bottom-color: rgba(235, 141, 176, 0.22); }
-      #detail-sheet[data-cat="read"]   #d-header { border-bottom-color: rgba(240, 210, 100, 0.22); }
-      #detail-sheet[data-cat="done"]   #d-header { border-bottom-color: rgba(186, 178, 235, 0.18); }
-      #detail-sheet[data-cat="team"]   #d-footer { background-color: #2A1E15; border-top-color: rgba(255, 168, 92, 0.16); }
-      #detail-sheet[data-cat="decide"] #d-footer { background-color: #2D1922; border-top-color: rgba(235, 141, 176, 0.16); }
-      #detail-sheet[data-cat="read"]   #d-footer { background-color: #2A2516; border-top-color: rgba(240, 210, 100, 0.16); }
-      #detail-sheet[data-cat="done"]   #d-footer { background-color: #1E1B2F; border-top-color: rgba(186, 178, 235, 0.14); }
-      #detail-sheet[data-cat="team"]   .d-bullet { color: #FFA85C; }
-      #detail-sheet[data-cat="decide"] .d-bullet { color: #F299BA; }
-      #detail-sheet[data-cat="read"]   .d-bullet { color: #F0D264; }
-      #detail-sheet[data-cat="done"]   .d-bullet { color: #B3ACE6; }
+      #detail-sheet[data-cat="team"]   #d-header { border-bottom-color: rgba(242, 166, 110, 0.26); }
+      #detail-sheet[data-cat="decide"] #d-header { border-bottom-color: rgba(239, 160, 190, 0.26); }
+      #detail-sheet[data-cat="read"]   #d-header { border-bottom-color: rgba(232, 206, 120, 0.24); }
+      #detail-sheet[data-cat="done"]   #d-header { border-bottom-color: rgba(155, 147, 199, 0.22); }
+      #detail-sheet[data-cat="team"]   #d-footer,
+      #detail-sheet[data-cat="decide"] #d-footer,
+      #detail-sheet[data-cat="read"]   #d-footer,
+      #detail-sheet[data-cat="done"]   #d-footer { background-color: #191721; border-top-color: rgba(212, 206, 255, 0.08); }
+      #detail-sheet[data-cat="team"]   .d-bullet { color: #F2A66E; }
+      #detail-sheet[data-cat="decide"] .d-bullet { color: #EFA0BE; }
+      #detail-sheet[data-cat="read"]   .d-bullet { color: #E8CE78; }
+      #detail-sheet[data-cat="done"]   .d-bullet { color: #9B93C7; }
     }
   </style>
 </head>
