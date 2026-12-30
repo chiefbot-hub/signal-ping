@@ -6,7 +6,8 @@
   <title>白板主控臺</title>
 
   <!-- PWA & iOS / Android 獨立 App 設定（無網址列全螢幕＋專屬桌面圖示） -->
-  <meta name="theme-color" content="#6E68B0" />
+  <meta name="theme-color" content="#6E68B0" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#2B264A" media="(prefers-color-scheme: dark)" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -21,6 +22,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root, body.theme-kr {
+      color-scheme: light dark;
       --bg-outer: #DFDAEE;
       --bg-page: #F6F5FB;
       --bg-header-a: #6E68B0;
@@ -208,6 +210,91 @@
     #detail-sheet[data-cat="decide"] .target-pill.active { background-color: #C44878; border-color: #C44878; color: #FFFFFF; }
     #detail-sheet[data-cat="read"]   .target-pill.active { background-color: #B08415; border-color: #B08415; color: #FFFFFF; }
     #detail-sheet[data-cat="done"]   .target-pill.active { background-color: #6E68B0; border-color: #6E68B0; color: #FFFFFF; }
+
+    .recent-msg-card {
+      background-color: rgba(248, 250, 252, 0.9);
+      border: 1px solid rgba(226, 232, 240, 0.85);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root, body.theme-kr {
+        --bg-outer: #110F1D;
+        --bg-page: #181626;
+        --bg-header-a: #2B264A;
+        --bg-header-b: #3B3463;
+        --header-text: #F4F2FF;
+        --header-sub: rgba(236, 232, 255, 0.78);
+        --header-btn-bg: rgba(255, 255, 255, 0.14);
+        --bg-surface: #221F35;
+        --bg-inset: #191628;
+        --text-primary: #F2F0FA;
+        --text-secondary: #CFCBE3;
+        --text-muted: #9A94B8;
+        --border-subtle: rgba(186, 178, 235, 0.14);
+        --card-team: #3B2719;
+        --card-decide: #3D1F2D;
+        --card-read: #38311A;
+        --card-done: #242138;
+        --edge-ink: rgba(196, 188, 245, 0.16);
+        --edge-strong: rgba(212, 206, 255, 0.3);
+        --tactile-shadow: 0 4px 16px -3px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.3);
+        --tactile-hover: 0 8px 22px -4px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.35);
+        --pill-shadow: 0 2px 6px -1px rgba(0, 0, 0, 0.35);
+        --accent-bg: #8178CE;
+        --accent-text: #FFFFFF;
+        --pill-bg: #26233B;
+        --pill-text: #D7D3EB;
+        --pill-active-bg: #8178CE;
+        --pill-active-text: #FFFFFF;
+        --badge-team-bg: rgba(255, 168, 92, 0.18);
+        --badge-team-text: #FFC28A;
+        --badge-decide-bg: rgba(235, 141, 176, 0.2);
+        --badge-decide-text: #FFB8D2;
+        --badge-read-bg: rgba(240, 210, 100, 0.18);
+        --badge-read-text: #F7DF84;
+        --badge-done-bg: rgba(171, 164, 207, 0.18);
+        --badge-done-text: #C9C3E8;
+        --note-text: #B8B0F2;
+      }
+      .app-shell { box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.6); }
+      .cmd-bar { border-bottom-color: rgba(255, 255, 255, 0.1); }
+      .header-pill { border-color: rgba(255, 255, 255, 0.22); }
+      .id-chip {
+        background-color: rgba(255, 255, 255, 0.12);
+        border-color: rgba(255, 255, 255, 0.16);
+        color: #EAE6FF;
+      }
+      .open-btn {
+        background-color: rgba(255, 255, 255, 0.12);
+        border-color: rgba(255, 255, 255, 0.18);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+        color: var(--text-primary);
+      }
+      .open-btn:hover { background-color: rgba(255, 255, 255, 0.2); }
+      .done-row:hover { background-color: rgba(255, 255, 255, 0.06); }
+      .modal-backdrop { background: rgba(8, 6, 18, 0.72); }
+      .target-pill {
+        background-color: #2A2640;
+        border-color: var(--edge-ink);
+        color: var(--text-secondary);
+      }
+      .recent-msg-card {
+        background-color: rgba(255, 255, 255, 0.05);
+        border-color: rgba(255, 255, 255, 0.12);
+      }
+      #detail-sheet[data-cat="team"]   #d-header { border-bottom-color: rgba(255, 168, 92, 0.22); }
+      #detail-sheet[data-cat="decide"] #d-header { border-bottom-color: rgba(235, 141, 176, 0.22); }
+      #detail-sheet[data-cat="read"]   #d-header { border-bottom-color: rgba(240, 210, 100, 0.22); }
+      #detail-sheet[data-cat="done"]   #d-header { border-bottom-color: rgba(186, 178, 235, 0.18); }
+      #detail-sheet[data-cat="team"]   #d-footer { background-color: #2A1E15; border-top-color: rgba(255, 168, 92, 0.16); }
+      #detail-sheet[data-cat="decide"] #d-footer { background-color: #2D1922; border-top-color: rgba(235, 141, 176, 0.16); }
+      #detail-sheet[data-cat="read"]   #d-footer { background-color: #2A2516; border-top-color: rgba(240, 210, 100, 0.16); }
+      #detail-sheet[data-cat="done"]   #d-footer { background-color: #1E1B2F; border-top-color: rgba(186, 178, 235, 0.14); }
+      #detail-sheet[data-cat="team"]   .d-bullet { color: #FFA85C; }
+      #detail-sheet[data-cat="decide"] .d-bullet { color: #F299BA; }
+      #detail-sheet[data-cat="read"]   .d-bullet { color: #F0D264; }
+      #detail-sheet[data-cat="done"]   .d-bullet { color: #B3ACE6; }
+    }
   </style>
 </head>
 <body class="theme-kr min-h-screen antialiased sm:py-5 sm:px-4">
@@ -551,7 +638,7 @@
       if (recents.length > 0) {
         recentWrap.classList.remove('hidden');
         recentList.innerHTML = recents.map(m => `
-          <div class="rounded-xl p-2.5 bg-slate-50/90 border border-slate-200/80 text-xs space-y-1">
+          <div class="recent-msg-card rounded-xl p-2.5 text-xs space-y-1">
             <div class="flex items-center justify-between gap-2 text-[11px] text-dim font-medium">
               <span>${esc(m.speaker)} · ${esc(m.updated)}</span>
               <span>待接球：${esc(m.ball || 'none')}</span>
@@ -624,8 +711,8 @@
         btn.className = active
           ? 'pill-btn px-3 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5 transition'
           : 'pill-btn px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition hover:opacity-90';
-        btn.style.border = active ? '1px solid #59529A' : '1px solid rgba(84, 74, 138, 0.16)';
-        btn.style.boxShadow = active ? '0 3px 10px -2px rgba(90, 82, 160, 0.35)' : '0 2px 6px -1px rgba(72, 62, 128, 0.1)';
+        btn.style.border = active ? '1px solid var(--accent-bg)' : '1px solid var(--edge-ink)';
+        btn.style.boxShadow = active ? '0 3px 10px -2px rgba(90, 82, 160, 0.35)' : 'var(--pill-shadow)';
       });
 
       const q = state.search.trim().toLowerCase();
