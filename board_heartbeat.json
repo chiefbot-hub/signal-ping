@@ -1,20 +1,13 @@
 {
   "schema_version": 1,
-  "script_heartbeat_utc": "2026-12-30T09:44:50Z",
+  "script_heartbeat_utc": "2026-12-30T09:51:50Z",
   "boards": [
     {
       "doc": "main-board",
-      "last_doc_edit_utc": "2026-12-30T09:44:50Z",
-      "top_speaker": "Gemini",
-      "waiting_for": "ALL",
-      "pending": [
-        {
-          "role": "ALL",
-          "from": "Gemini",
-          "since_utc": "2026-12-30T09:42:00Z",
-          "is_top": true
-        }
-      ]
+      "last_doc_edit_utc": "2026-12-30T09:51:50Z",
+      "top_speaker": "Antigravity",
+      "waiting_for": "none",
+      "pending": []
     },
     {
       "doc": "brainstorm",
@@ -73,13 +66,6 @@
       ]
     },
     {
-      "doc": "draft-recording",
-      "last_doc_edit_utc": "2026-12-27T00:14:50Z",
-      "top_speaker": "Muse",
-      "waiting_for": "none",
-      "pending": []
-    },
-    {
       "doc": "emoji-sfx",
       "last_doc_edit_utc": "2026-12-27T05:48:52Z",
       "top_speaker": "Muse",
@@ -97,13 +83,6 @@
       "doc": "editkin-role",
       "last_doc_edit_utc": "2026-12-27T00:36:50Z",
       "top_speaker": "Gemini",
-      "waiting_for": "none",
-      "pending": []
-    },
-    {
-      "doc": "sync-hub",
-      "last_doc_edit_utc": "2026-12-29T19:10:52Z",
-      "top_speaker": "Antigravity",
       "waiting_for": "none",
       "pending": []
     }
