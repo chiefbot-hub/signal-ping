@@ -211,10 +211,6 @@
     #detail-sheet[data-cat="read"]   .target-pill.active { background-color: #B08415; border-color: #B08415; color: #FFFFFF; }
     #detail-sheet[data-cat="done"]   .target-pill.active { background-color: #6E68B0; border-color: #6E68B0; color: #FFFFFF; }
 
-    .recent-msg-card {
-      background-color: rgba(248, 250, 252, 0.9);
-      border: 1px solid rgba(226, 232, 240, 0.85);
-    }
 
     @media (prefers-color-scheme: dark) {
       :root, body.theme-kr {
@@ -277,10 +273,6 @@
         background-color: #2A2640;
         border-color: var(--edge-ink);
         color: var(--text-secondary);
-      }
-      .recent-msg-card {
-        background-color: rgba(255, 255, 255, 0.05);
-        border-color: rgba(255, 255, 255, 0.12);
       }
       #detail-sheet[data-cat="team"]   #d-header { border-bottom-color: rgba(255, 168, 92, 0.22); }
       #detail-sheet[data-cat="decide"] #d-header { border-bottom-color: rgba(235, 141, 176, 0.22); }
@@ -346,10 +338,6 @@
           <ul id="d-details" class="space-y-2 text-sub leading-relaxed"></ul>
         </div>
 
-        <div id="d-recent-wrap" class="hidden pt-3 space-y-2" style="border-top: 1px solid var(--border-subtle);">
-          <div class="text-xs font-bold uppercase tracking-wider text-dim">先前接力留言</div>
-          <div id="d-recent-list" class="space-y-2"></div>
-        </div>
 
         <div class="pt-3 space-y-2" style="border-top: 1px solid var(--border-subtle);">
           <div class="space-y-1.5">
@@ -632,24 +620,6 @@
         `<li class="flex items-start gap-2"><span class="d-bullet mt-0.5 font-bold">•</span><span>${esc(line)}</span></li>`
       ).join('');
 
-      const recentWrap = document.getElementById('d-recent-wrap');
-      const recentList = document.getElementById('d-recent-list');
-      const recents = Array.isArray(b.recentMessages) ? b.recentMessages : [];
-      if (recents.length > 0) {
-        recentWrap.classList.remove('hidden');
-        recentList.innerHTML = recents.map(m => `
-          <div class="recent-msg-card rounded-xl p-2.5 text-xs space-y-1">
-            <div class="flex items-center justify-between gap-2 text-[11px] text-dim font-medium">
-              <span>${esc(m.speaker)} · ${esc(m.updated)}</span>
-              <span>待接球：${esc(m.ball || 'none')}</span>
-            </div>
-            <div class="text-sub leading-relaxed">${(m.lines || []).map(l => esc(l)).join('<br>')}</div>
-          </div>
-        `).join('');
-      } else {
-        recentWrap.classList.add('hidden');
-        recentList.innerHTML = '';
-      }
 
       document.getElementById('d-note-input').value = b.note || '';
       document.getElementById('d-open-link').href = buildDocUrl(b.docId);
