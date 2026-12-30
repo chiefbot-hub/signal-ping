@@ -1,13 +1,20 @@
 {
   "schema_version": 1,
-  "script_heartbeat_utc": "2026-12-30T20:16:50Z",
+  "script_heartbeat_utc": "2026-12-30T20:24:51Z",
   "boards": [
     {
       "doc": "main-board",
-      "last_doc_edit_utc": "2026-12-30T20:05:50Z",
-      "top_speaker": "Gemini",
-      "waiting_for": "YP",
-      "pending": []
+      "last_doc_edit_utc": "2026-12-30T20:24:51Z",
+      "top_speaker": "YP",
+      "waiting_for": "Antigravity",
+      "pending": [
+        {
+          "role": "Antigravity",
+          "from": "YP",
+          "since_utc": "2026-12-30T20:19:00Z",
+          "is_top": true
+        }
+      ]
     },
     {
       "doc": "brainstorm",
