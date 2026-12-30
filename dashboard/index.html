@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <title>白板主控臺</title>
+
+  <!-- PWA & iOS / Android 獨立 App 設定（無網址列全螢幕＋專屬桌面圖示） -->
+  <meta name="theme-color" content="#6E68B0" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="白板主控臺" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root, body.theme-kr {
+      --bg-outer: #DFDAEE;
+      --bg-page: #F6F5FB;
+      --bg-header-a: #6E68B0;
+      --bg-header-b: #867EC6;
+      --header-text: #FFFFFF;
+      --header-sub: rgba(255, 255, 255, 0.85);
+      --header-btn-bg: rgba(255, 255, 255, 0.22);
+      --bg-surface: #FFFFFF;
+      --bg-inset: #FFFFFF;
+      --text-primary: #25213B;
+      --text-secondary: #494366;
+      --text-muted: #706A8E;
+      --border-subtle: rgba(84, 74, 138, 0.14);
+      /* Cohesive Korean Pastel Triad: Apricot + Sakura Pink + Butter Lemon */
+      --card-team: #FFDAB3;
+      --card-decide: #FADBE7;
+      --card-read: #FAF0BF;
+      --card-done: #EAE7F6;
+      --edge-ink: rgba(84, 74, 138, 0.15);
+      --edge-strong: rgba(84, 74, 138, 0.26);
+      --tactile-shadow: 0 4px 14px -3px rgba(72, 62, 128, 0.14), 0 1px 3px rgba(72, 62, 128, 0.08);
+      --tactile-hover: 0 8px 20px -4px rgba(72, 62, 128, 0.2), 0 2px 6px rgba(72, 62, 128, 0.1);
+      --pill-shadow: 0 2px 6px -1px rgba(72, 62, 128, 0.1);
+      --accent-bg: #655EA8;
+      --accent-text: #FFFFFF;
+      --pill-bg: #FFFFFF;
+      --pill-text: #3F395C;
+      --pill-active-bg: #655EA8;
+      --pill-active-text: #FFFFFF;
+      --badge-team-bg: rgba(217, 102, 24, 0.15);
+      --badge-team-text: #94400A;
+      --badge-decide-bg: rgba(190, 62, 108, 0.15);
+      --badge-decide-text: #8F224B;
+      --badge-read-bg: rgba(176, 126, 18, 0.16);
+      --badge-read-text: #745106;
+      --badge-done-bg: rgba(101, 94, 168, 0.15);
+      --badge-done-text: #47417D;
+      --note-text: #655EA8;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-outer);
+      color: var(--text-primary);
+      padding-bottom: env(safe-area-inset-bottom);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .app-shell {
+      background-color: var(--bg-page);
+      border: 1px solid var(--edge-ink);
+      box-shadow: 0 16px 40px -16px rgba(48, 40, 88, 0.24);
+    }
+    .cmd-bar {
+      background: linear-gradient(135deg, var(--bg-header-a) 0%, var(--bg-header-b) 100%);
+      color: var(--header-text);
+      border-bottom: 1.5px solid rgba(42, 36, 76, 0.22);
+      padding-top: env(safe-area-inset-top);
+    }
+    .header-sub { color: var(--header-sub); }
+    .header-pill {
+      background-color: var(--header-btn-bg);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      color: var(--header-text);
+    }
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--edge-ink);
+      box-shadow: var(--tactile-shadow);
+    }
+    .inset-field {
+      background-color: var(--bg-inset);
+      color: var(--text-primary);
+      border: 1px solid var(--edge-ink);
+      box-shadow: var(--pill-shadow);
+    }
+    .inset-field::placeholder { color: var(--text-muted); }
+    .row-card {
+      border-radius: 16px;
+      border: 1px solid var(--edge-ink);
+      box-shadow: var(--tactile-shadow);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+    .row-card:hover {
+      transform: translateY(-1px);
+      border-color: var(--edge-strong);
+      box-shadow: var(--tactile-hover);
+    }
+    .card-team { background-color: var(--card-team); }
+    .card-decide { background-color: var(--card-decide); }
+    .card-read { background-color: var(--card-read); }
+    .card-done {
+      background-color: var(--card-done);
+      border: 1px solid var(--edge-ink);
+      box-shadow: var(--pill-shadow);
+    }
+    .id-chip {
+      background-color: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(84, 74, 138, 0.15);
+      color: #3D3668;
+    }
+    .text-main { color: var(--text-primary); }
+    .text-sub { color: var(--text-secondary); }
+    .text-dim { color: var(--text-muted); }
+    .open-btn {
+      background-color: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(84, 74, 138, 0.16);
+      box-shadow: 0 1px 3px rgba(72, 62, 128, 0.1);
+      color: var(--text-primary);
+    }
+    .open-btn:hover { background-color: #FFFFFF; }
+    .accent-btn {
+      background-color: var(--accent-bg);
+      color: var(--accent-text);
+      border: 1px solid rgba(37, 33, 59, 0.25);
+      box-shadow: 0 2px 0 rgba(37, 33, 59, 0.2);
+    }
+    .badge-team { background-color: var(--badge-team-bg); color: var(--badge-team-text); border: 1px solid rgba(217, 102, 24, 0.25); }
+    .badge-decide { background-color: var(--badge-decide-bg); color: var(--badge-decide-text); border: 1px solid rgba(190, 62, 108, 0.28); }
+    .badge-read { background-color: var(--badge-read-bg); color: var(--badge-read-text); border: 1px solid rgba(176, 126, 18, 0.28); }
+    .badge-done { background-color: var(--badge-done-bg); color: var(--badge-done-text); border: 1px solid rgba(101, 94, 168, 0.28); }
+    .done-row:hover { background-color: rgba(255, 255, 255, 0.45); }
+    .dot-team {
+      width: 9px; height: 9px; border-radius: 9999px; display: inline-block; flex-shrink: 0;
+      background-color: #FFA85C; border: 1.5px solid #D96618;
+    }
+    .dot-decide {
+      width: 9px; height: 9px; border-radius: 9999px; display: inline-block; flex-shrink: 0;
+      background-color: #EB8DB0; border: 1.5px solid #BE3E6C;
+    }
+    .dot-read {
+      width: 9px; height: 9px; border-radius: 9999px; display: inline-block; flex-shrink: 0;
+      background-color: #F0D264; border: 1.5px solid #B07E12;
+    }
+    .dot-done {
+      width: 9px; height: 9px; border-radius: 9999px; display: inline-block; flex-shrink: 0;
+      background-color: #ABA4CF; border: 1.5px solid #655EA8;
+    }
+    .modal-backdrop {
+      background: rgba(30, 26, 52, 0.5);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .sheet-up {
+      animation: sheetSlide 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes sheetSlide {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes spinIcon {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spinning { display: inline-block; animation: spinIcon 0.8s linear infinite; }
+    .toast-in { animation: sheetSlide 0.18s ease-out forwards; }
+
+    #detail-sheet[data-cat="team"]   #d-header { background-color: var(--card-team); border-bottom: 1px solid rgba(180, 95, 30, 0.16); }
+    #detail-sheet[data-cat="decide"] #d-header { background-color: var(--card-decide); border-bottom: 1px solid rgba(176, 65, 110, 0.16); }
+    #detail-sheet[data-cat="read"]   #d-header { background-color: var(--card-read); border-bottom: 1px solid rgba(168, 130, 24, 0.18); }
+    #detail-sheet[data-cat="done"]   #d-header { background-color: var(--card-done); border-bottom: 1px solid rgba(84, 74, 138, 0.15); }
+
+    #detail-sheet[data-cat="team"]   #d-footer { background-color: #FFF4E8; border-top: 1px solid rgba(180, 95, 30, 0.12); }
+    #detail-sheet[data-cat="decide"] #d-footer { background-color: #FDF2F6; border-top: 1px solid rgba(176, 65, 110, 0.12); }
+    #detail-sheet[data-cat="read"]   #d-footer { background-color: #FDF9E7; border-top: 1px solid rgba(168, 130, 24, 0.14); }
+    #detail-sheet[data-cat="done"]   #d-footer { background-color: #F4F2FA; border-top: 1px solid rgba(84, 74, 138, 0.12); }
+
+    #detail-sheet[data-cat="team"]   #d-reply-send { background-color: #D96618; border-color: rgba(154, 68, 12, 0.35); color: #FFFFFF; }
+    #detail-sheet[data-cat="decide"] #d-reply-send { background-color: #C44878; border-color: rgba(145, 42, 84, 0.35); color: #FFFFFF; }
+    #detail-sheet[data-cat="read"]   #d-reply-send { background-color: #B08415; border-color: rgba(130, 96, 12, 0.35); color: #FFFFFF; }
+    #detail-sheet[data-cat="done"]   #d-reply-send { background-color: #6E68B0; border-color: rgba(74, 68, 132, 0.35); color: #FFFFFF; }
+
+    #detail-sheet[data-cat="team"]   .d-bullet { color: #D96618; }
+    #detail-sheet[data-cat="decide"] .d-bullet { color: #C44878; }
+    #detail-sheet[data-cat="read"]   .d-bullet { color: #B08415; }
+    #detail-sheet[data-cat="done"]   .d-bullet { color: #7B75B5; }
+
+    .target-pill {
+      background-color: #FFFFFF;
+      border: 1px solid var(--edge-ink);
+      color: var(--text-secondary);
+      transition: all 0.14s ease;
+    }
+    .target-pill:hover { border-color: var(--edge-strong); }
+    #detail-sheet[data-cat="team"]   .target-pill.active { background-color: #D96618; border-color: #D96618; color: #FFFFFF; }
+    #detail-sheet[data-cat="decide"] .target-pill.active { background-color: #C44878; border-color: #C44878; color: #FFFFFF; }
+    #detail-sheet[data-cat="read"]   .target-pill.active { background-color: #B08415; border-color: #B08415; color: #FFFFFF; }
+    #detail-sheet[data-cat="done"]   .target-pill.active { background-color: #6E68B0; border-color: #6E68B0; color: #FFFFFF; }
+  </style>
+</head>
+<body class="theme-kr min-h-screen antialiased sm:py-5 sm:px-4">
+
+  <!-- PIN Lock Modal -->
+  <div id="pin-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl p-6 border shadow-2xl text-white"
+         style="background: #161a26; border-color: rgba(229, 193, 123, 0.3);">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center border text-base"
+             style="background: rgba(229, 193, 123, 0.12); border-color: rgba(229, 193, 123, 0.35); color: #e5c17b;">✦</div>
+        <div>
+          <h2 class="text-base font-bold">白板主控臺</h2>
+          <p class="text-xs text-slate-400">輸入專屬 PIN 解鎖（僅存於本機）</p>
+        </div>
+      </div>
+      <form id="pin-form" class="mt-4 space-y-3">
+        <input id="pin-input" type="password" inputmode="numeric" autocomplete="off"
+               placeholder="請輸入專屬 PIN 碼"
+               class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-white/5 border border-white/15 text-white placeholder-slate-400 focus:outline-none focus:border-amber-300/70" />
+        <p id="pin-error" class="hidden text-xs text-rose-400"></p>
+        <div class="flex items-center gap-2">
+          <button id="pin-submit" type="submit" class="flex-1 py-2.5 rounded-xl text-sm font-semibold text-slate-950" style="background: #e5c17b;">解鎖並記住手機</button>
+          <button type="button" id="pin-cancel" class="hidden px-3.5 py-2.5 rounded-xl text-xs text-slate-300 border border-white/15">取消</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Mobile-Friendly Bottom Sheet / Detail Drawer -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-40 modal-backdrop flex items-end sm:items-center justify-center sm:p-4">
+    <div id="detail-sheet" data-cat="decide" class="sheet-up w-full sm:max-w-lg surface-card rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div id="d-header" class="px-5 py-4 flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span id="d-id" class="w-6 h-6 rounded-full inline-flex items-center justify-center text-xs id-chip shrink-0">📌</span>
+            <span id="d-shortcut" class="text-xs font-mono text-dim">暗號 801</span>
+            <span id="d-status" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold badge-decide">待你拍板</span>
+          </div>
+          <h2 id="d-title" class="mt-1.5 text-base font-bold text-main truncate">白板標題</h2>
+          <div id="d-meta" class="text-[11px] text-sub mt-0.5">更新時間 · 最後發言 · 待接球</div>
+        </div>
+        <button type="button" id="close-detail-btn" class="w-8 h-8 rounded-full open-btn flex items-center justify-center shrink-0 text-sm">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-sm">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-dim mb-2">重點細節（最新 3 項）</div>
+          <ul id="d-details" class="space-y-2 text-sub leading-relaxed"></ul>
+        </div>
+
+        <div id="d-recent-wrap" class="hidden pt-3 space-y-2" style="border-top: 1px solid var(--border-subtle);">
+          <div class="text-xs font-bold uppercase tracking-wider text-dim">先前接力留言</div>
+          <div id="d-recent-list" class="space-y-2"></div>
+        </div>
+
+        <div class="pt-3 space-y-2" style="border-top: 1px solid var(--border-subtle);">
+          <div class="space-y-1.5">
+            <div id="d-target-row" class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[11px] font-medium text-dim w-9 shrink-0">給誰：</span>
+              <button type="button" data-target="" class="target-pill active px-2 py-0.5 rounded-full text-[11px] font-semibold">不指定</button>
+              <button type="button" data-target="Antigravity" class="target-pill px-2 py-0.5 rounded-full text-[11px] font-semibold">Antigravity</button>
+              <button type="button" data-target="Gemini" class="target-pill px-2 py-0.5 rounded-full text-[11px] font-semibold">Gemini</button>
+              <button type="button" data-target="助理" class="target-pill px-2 py-0.5 rounded-full text-[11px] font-semibold">助理</button>
+              <button type="button" data-target="所有人" class="target-pill px-2 py-0.5 rounded-full text-[11px] font-semibold">所有人</button>
+            </div>
+            <div id="d-ball-row" class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[11px] font-medium text-dim w-9 shrink-0">接球：</span>
+              <button type="button" data-ball="same" class="target-pill active px-2 py-0.5 rounded-full text-[11px] font-semibold">同上</button>
+              <button type="button" data-ball="Antigravity" class="target-pill px-2 py-0.5 rounded-full text-[11px] font-semibold">Antigravity</button>
+              <button type="button" data-ball="Gemini" class="target-pill px-2 py-0.5 rounded-full text-[11px] font-semibold">Gemini</button>
+              <button type="button" data-ball="助理" class="target-pill px-2 py-0.5 rounded-full text-[11px] font-semibold">助理</button>
+              <button type="button" data-ball="所有人" class="target-pill px-2 py-0.5 rounded-full text-[11px] font-semibold">所有人</button>
+              <button type="button" data-ball="none" class="target-pill px-2 py-0.5 rounded-full text-[11px] font-semibold">無</button>
+            </div>
+          </div>
+          <textarea id="d-reply-input" rows="2" placeholder="輸入回覆或拍板結論，按送出會直接寫進這塊白板…"
+                    class="w-full px-3 py-2 text-xs rounded-xl inset-field focus:outline-none resize-none"></textarea>
+          <div class="flex items-center justify-end">
+            <button type="button" id="d-reply-send"
+                    class="px-3.5 py-1.5 rounded-lg text-xs font-bold accent-btn transition">
+              送出到白板 ↵
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-3" style="border-top: 1px solid var(--border-subtle);">
+          <input id="d-note-input" type="text" placeholder="私人備註（僅自己可見）…"
+                 class="w-full px-3 py-2 text-xs rounded-xl inset-field focus:outline-none" />
+        </div>
+      </div>
+
+      <div id="d-footer" class="px-5 py-3 flex items-center justify-end">
+        <a id="d-open-link" href="#" target="_blank" rel="noopener noreferrer"
+           class="px-3 py-1.5 rounded-lg text-[11px] font-semibold open-btn transition shrink-0">
+          開啟原檔 ↗
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Crisp Framed App Container -->
+  <div class="app-shell max-w-2xl mx-auto min-h-screen sm:min-h-0 sm:rounded-3xl overflow-hidden pb-6">
+    <header class="cmd-bar sticky top-0 z-30">
+      <div class="max-w-4xl mx-auto px-3.5 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold header-pill shrink-0">✦</span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="text-sm sm:text-base font-bold truncate">白板主控臺</h1>
+              <span id="sync-pill" class="text-[10px] font-mono px-2 py-0.5 rounded-full header-pill shrink-0">--:--</span>
+            </div>
+            <div id="signal-bar" class="text-[10px] header-sub font-mono truncate">待命同步中</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="hackathon-btn"
+                  class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold header-pill">
+            ⚡ 15s
+          </button>
+          <button type="button" id="refresh-btn" title="強制從雲端重抓最新白板"
+                  class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold accent-btn">
+            <span id="refresh-icon">↻</span>
+          </button>
+          <button type="button" id="lock-btn" title="重新輸入 PIN 碼"
+                  class="px-2 py-1.5 rounded-lg text-[11px] header-pill">
+            🔒
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-3.5 sm:px-6 pt-3.5 space-y-3">
+      <section class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div class="flex flex-wrap items-center gap-1.5" id="pill-filters">
+          <button type="button" data-filter="active" class="pill-btn px-3 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5 transition"><span>✦</span><span>焦點</span><span id="cnt-active" class="font-mono">0</span></button>
+          <button type="button" data-filter="team" class="pill-btn px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition"><span class="dot-team"></span><span>團隊</span><span id="cnt-team" class="font-mono">0</span></button>
+          <button type="button" data-filter="decide" class="pill-btn px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition"><span class="dot-decide"></span><span>待拍板</span><span id="cnt-decide" class="font-mono">0</span></button>
+          <button type="button" data-filter="read" class="pill-btn px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition"><span class="dot-read"></span><span>待閱讀</span><span id="cnt-read" class="font-mono">0</span></button>
+          <button type="button" data-filter="all" class="pill-btn px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition"><span>全部</span><span id="cnt-all" class="font-mono">0</span></button>
+        </div>
+
+        <select id="acct-select" aria-label="Google 帳號" class="px-2.5 py-1.5 rounded-full inset-field font-mono text-[11px] font-semibold focus:outline-none">
+          <option value="0">/u/0/ 主帳號</option>
+          <option value="1">/u/1/ 第2帳號</option>
+          <option value="2">/u/2/ 第3帳號</option>
+          <option value="auto">系統預設</option>
+        </select>
+      </section>
+
+      <div class="relative">
+        <input id="search-input" type="search" placeholder="快搜板號、暗號 804、關鍵字…"
+               class="w-full pl-9 pr-4 py-2.5 text-xs sm:text-sm rounded-2xl inset-field focus:outline-none" />
+        <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-dim pointer-events-none">🔍</span>
+      </div>
+
+      <section aria-label="白板清單" id="primary-list" class="space-y-3"></section>
+
+      <section id="done-accordion" class="card-done rounded-2xl overflow-hidden">
+        <button type="button" id="toggle-done-btn"
+                class="w-full px-4 py-3 flex items-center justify-between text-xs sm:text-sm font-semibold text-main done-row transition">
+          <span class="flex items-center gap-2">
+            <span id="done-chevron" class="inline-block transition-transform">▸</span>
+            <span class="inline-flex items-center gap-1.5"><span class="dot-done"></span><span>已結案／保留常駐</span></span>
+          </span>
+          <span id="done-badge" class="px-2 py-0.5 rounded-full text-xs font-mono border badge-done">0</span>
+        </button>
+        <div id="done-list" class="hidden" style="border-top: 1px solid var(--border-subtle);"></div>
+      </section>
+
+      <footer class="pt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-dim px-1">
+        <div class="flex items-center gap-3">
+          <a id="folder-link" href="https://drive.google.com/drive/folders/1K7HmIgpbVlvdKX_8GGsrHP5NaOQcnRP8" target="_blank" rel="noopener noreferrer" class="underline hover:opacity-80">📁 白板資料夾 ↗</a>
+          <a id="handbook-link" href="#" target="_blank" rel="noopener noreferrer" class="underline hover:opacity-80">📘 00 總手冊 ↗</a>
+        </div>
+        <div class="flex items-center gap-3">
+          <button type="button" id="copy-btn" class="underline hover:opacity-80">複製待辦</button>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <div id="toast-box" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    const IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
+    // 公開 Web App 入口（不含任何金鑰或 PIN；所有讀寫仍需手機本機輸入專屬 PIN 驗證）
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzv8eXHHiEHsuu4Nmc42EEnZPsMG8bupZeF3yI78eDi-SoIWMa9bN243dmqftVjyUb4KQ/exec';
+    const SIGNAL_URL = 'https://raw.githubusercontent.com/chiefbot-hub/signal-ping/main/signal.json';
+    const PIN_KEY = 'yp_mobile_dash_pin_v1';
+    const ACCT_KEY = 'yp_mobile_dash_acct_v1';
+
+    const BADGE = {
+      team: { pill: 'badge-team', card: 'card-team' },
+      decide: { pill: 'badge-decide', card: 'card-decide' },
+      read: { pill: 'badge-read', card: 'card-read' },
+      done: { pill: 'badge-done', card: 'card-done' }
+    };
+
+    function normCat(b) {
+      if (b.category === 'yp') return /閱讀|看過|人話/.test(b.statusLabel || '') ? 'read' : 'decide';
+      return BADGE[b.category] ? b.category : 'done';
+    }
+
+    const BOARD_EMOJI = {
+      '00': '📘', '01': '📌', '02': '💡', '03': '🛠️', '04': '💎',
+      '05': '⚡', '06': '🎬', '07': '🔬', '08': '🧭', '09': '🎥',
+      '10': '🎵', '11': '🗂️', '12': '🧩', '13': '🧠', '14': '🔧'
+    };
+
+    function boardEmoji(b) {
+      if (BOARD_EMOJI[b.id]) return BOARD_EMOJI[b.id];
+      const t = b.title || '';
+      if (/剪輯|錄影/.test(t)) return '🎬';
+      if (/除錯|修復/.test(t)) return '🔧';
+      if (/研究/.test(t)) return '🔬';
+      if (/點子|idea|腦力/i.test(t)) return '💡';
+      return '📋';
+    }
+
+    function readStorage(k, fallback) {
+      try { return localStorage.getItem(k) || fallback; } catch (e) { return fallback; }
+    }
+    function writeStorage(k, v) {
+      try { localStorage.setItem(k, v); } catch (e) {}
+    }
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    function buildDocUrl(docId) {
+      if (state.acct === 'auto') return `https://docs.google.com/document/d/${docId}/edit`;
+      return `https://docs.google.com/document/u/${state.acct}/d/${docId}/edit`;
+    }
+    function toast(msg) {
+      const box = document.getElementById('toast-box');
+      const el = document.createElement('div');
+      el.className = 'toast-in pointer-events-auto px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-xl border border-amber-300/25';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.2s'; setTimeout(() => el.remove(), 200); }, 2400);
+    }
+
+    let state = {
+      pin: readStorage(PIN_KEY, ''),
+      acct: readStorage(ACCT_KEY, '0'),
+      boards: [],
+      filter: 'active',
+      doneExpanded: false,
+      search: '',
+      activeDetailId: null,
+      hackathon: false,
+      lastSeq: null,
+      timer: null,
+      loading: false,
+      replyTargets: [''],
+      replyBalls: ['same']
+    };
+
+    /**
+     * 統一後端呼叫層：
+     * - 在 Google Apps Script iframe 內：走 google.script.run
+     * - 在外部 PWA 獨立 App 內：走 text/plain POST（Simple Request，免 CORS OPTIONS 預檢）
+     */
+    async function callApi(action, payload) {
+      if (IS_GAS) {
+        return new Promise((resolve, reject) => {
+          const runner = google.script.run
+            .withSuccessHandler(resolve)
+            .withFailureHandler(reject);
+          if (action === 'verifyPinAndLoad') {
+            runner.verifyPinAndLoad(payload.pin, Boolean(payload.forceRefresh));
+          } else if (action === 'getDashboardDataWithPin') {
+            runner.getDashboardDataWithPin(payload.pin, Boolean(payload.forceRefresh));
+          } else if (action === 'postWhiteboardReplyWithPin') {
+            runner.postWhiteboardReplyWithPin(payload.pin, payload.boardId, payload.docId, payload.text, payload.target, payload.ball);
+          } else if (action === 'saveBoardOverrideWithPin') {
+            runner.saveBoardOverrideWithPin(payload.pin, payload.boardId, payload.category, payload.statusLabel, payload.note, payload.pinnedUpdated);
+          } else {
+            reject(new Error('UNKNOWN_ACTION'));
+          }
+        });
+      }
+
+      const resp = await fetch(GAS_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, ...payload }),
+        redirect: 'follow',
+        cache: 'no-store'
+      });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      return await resp.json();
+    }
+
+    function setLoading(flag) {
+      state.loading = flag;
+      const icon = document.getElementById('refresh-icon');
+      const btn = document.getElementById('refresh-btn');
+      if (icon) icon.classList.toggle('spinning', flag);
+      if (btn) btn.disabled = flag;
+    }
+
+    let noteSaveTimer = null;
+    function persistBoard(b) {
+      if (!state.pin) return;
+      clearTimeout(noteSaveTimer);
+      noteSaveTimer = setTimeout(() => {
+        callApi('saveBoardOverrideWithPin', {
+          pin: state.pin,
+          boardId: b.id,
+          category: b.category,
+          statusLabel: b.statusLabel,
+          note: b.note,
+          pinnedUpdated: b.updated
+        }).catch(() => {});
+      }, 450);
+    }
+
+    function openDetail(id) {
+      const b = state.boards.find(x => x.id === id);
+      if (!b) return;
+      state.activeDetailId = id;
+      const cat = normCat(b);
+      const st = BADGE[cat] || BADGE.done;
+      document.getElementById('detail-sheet').setAttribute('data-cat', cat);
+      document.getElementById('d-id').textContent = boardEmoji(b);
+      document.getElementById('d-shortcut').textContent = '暗號 ' + b.shortcut;
+      const statusEl = document.getElementById('d-status');
+      statusEl.textContent = b.statusLabel;
+      statusEl.className = `px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${st.pill}`;
+      document.getElementById('d-title').textContent = b.title;
+      document.getElementById('d-meta').textContent = `${b.updated} · 最後發言：${b.speaker} · 待接球：${b.ball}`;
+      document.getElementById('d-details').innerHTML = (b.details || [b.headline]).map(line =>
+        `<li class="flex items-start gap-2"><span class="d-bullet mt-0.5 font-bold">•</span><span>${esc(line)}</span></li>`
+      ).join('');
+
+      const recentWrap = document.getElementById('d-recent-wrap');
+      const recentList = document.getElementById('d-recent-list');
+      const recents = Array.isArray(b.recentMessages) ? b.recentMessages : [];
+      if (recents.length > 0) {
+        recentWrap.classList.remove('hidden');
+        recentList.innerHTML = recents.map(m => `
+          <div class="rounded-xl p-2.5 bg-slate-50/90 border border-slate-200/80 text-xs space-y-1">
+            <div class="flex items-center justify-between gap-2 text-[11px] text-dim font-medium">
+              <span>${esc(m.speaker)} · ${esc(m.updated)}</span>
+              <span>待接球：${esc(m.ball || 'none')}</span>
+            </div>
+            <div class="text-sub leading-relaxed">${(m.lines || []).map(l => esc(l)).join('<br>')}</div>
+          </div>
+        `).join('');
+      } else {
+        recentWrap.classList.add('hidden');
+        recentList.innerHTML = '';
+      }
+
+      document.getElementById('d-note-input').value = b.note || '';
+      document.getElementById('d-open-link').href = buildDocUrl(b.docId);
+      const autoTarget = ['Antigravity', 'Gemini', '助理'].includes(b.speaker) ? [b.speaker] : [''];
+      state.replyTargets = autoTarget;
+      state.replyBalls = ['same'];
+      syncTargetPills();
+      document.getElementById('d-reply-input').value = '';
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    function closeDetail() {
+      state.activeDetailId = null;
+      document.getElementById('detail-modal').classList.add('hidden');
+    }
+
+    function renderRow(b) {
+      const cat = normCat(b);
+      const st = BADGE[cat] || BADGE.done;
+      const noteTag = b.note ? `<span class="text-[11px] font-medium" style="color: var(--note-text);">📝 ${esc(b.note)}</span>` : '';
+      return `
+        <div class="row-card ${st.card} px-4 py-3.5 cursor-pointer" data-open-id="${esc(b.id)}">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-6 h-6 rounded-full inline-flex items-center justify-center text-xs id-chip shrink-0">${boardEmoji(b)}</span>
+              <span class="font-bold text-sm text-main truncate">${esc(b.title)}</span>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${st.pill}">${esc(b.statusLabel)}</span>
+          </div>
+          <p class="mt-1.5 text-xs text-sub line-clamp-2 leading-relaxed">${esc(b.headline)}</p>
+          <div class="mt-2.5 flex items-center justify-between gap-2 text-[11px] text-dim">
+            <div class="flex items-center gap-2 truncate">
+              <span>${esc(b.speaker)} · ${esc(b.updated)}</span>
+              ${noteTag}
+            </div>
+            <span class="px-2.5 py-1 rounded-full open-btn font-semibold transition shrink-0">細節／回覆 ▾</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const c = { all: state.boards.length, team: 0, decide: 0, read: 0, done: 0 };
+      state.boards.forEach(b => { c[normCat(b)]++; });
+
+      document.getElementById('cnt-active').textContent = c.team + c.decide + c.read;
+      document.getElementById('cnt-team').textContent = c.team;
+      document.getElementById('cnt-decide').textContent = c.decide;
+      document.getElementById('cnt-read').textContent = c.read;
+      document.getElementById('cnt-all').textContent = c.all;
+      document.getElementById('done-badge').textContent = c.done;
+      document.getElementById('acct-select').value = state.acct;
+      document.getElementById('handbook-link').href = buildDocUrl('1YbuWlisX-OS-iCdCx2RTNfjgOiZuRaRpVTmIzzejOm4');
+
+      document.querySelectorAll('.pill-btn').forEach(btn => {
+        const active = btn.dataset.filter === state.filter;
+        btn.style.backgroundColor = active ? 'var(--pill-active-bg)' : 'var(--pill-bg)';
+        btn.style.color = active ? 'var(--pill-active-text)' : 'var(--pill-text)';
+        btn.className = active
+          ? 'pill-btn px-3 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5 transition'
+          : 'pill-btn px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition hover:opacity-90';
+        btn.style.border = active ? '1px solid #59529A' : '1px solid rgba(84, 74, 138, 0.16)';
+        btn.style.boxShadow = active ? '0 3px 10px -2px rgba(90, 82, 160, 0.35)' : '0 2px 6px -1px rgba(72, 62, 128, 0.1)';
+      });
+
+      const q = state.search.trim().toLowerCase();
+      const matchSearch = b => !q || [b.id, b.shortcut, b.title, b.statusLabel, b.headline, (b.details || []).join(' '), b.note].join(' ').toLowerCase().includes(q);
+
+      const rank = cat => (cat === 'decide' ? 0 : cat === 'read' ? 1 : cat === 'team' ? 2 : 3);
+      const primary = state.boards.filter(b => {
+        if (!matchSearch(b)) return false;
+        const cat = normCat(b);
+        if (state.filter === 'active') return cat === 'team' || cat === 'decide' || cat === 'read';
+        if (state.filter === 'all') return true;
+        return cat === state.filter;
+      }).sort((a, b) => rank(normCat(a)) - rank(normCat(b)));
+
+      const doneItems = state.boards.filter(b => normCat(b) === 'done' && matchSearch(b));
+
+      const primaryEl = document.getElementById('primary-list');
+      if (!state.boards.length && state.loading) {
+        primaryEl.innerHTML = `<div class="surface-card rounded-xl py-8 text-center text-xs text-dim">正在從雲端同步最新白板…</div>`;
+      } else {
+        primaryEl.innerHTML = primary.length
+          ? primary.map(renderRow).join('')
+          : `<div class="surface-card rounded-xl border-dashed py-8 text-center text-xs text-dim">目前此分類沒有待辦白板 ✨</div>`;
+      }
+
+      const acc = document.getElementById('done-accordion');
+      acc.classList.toggle('hidden', state.filter !== 'active');
+      document.getElementById('done-chevron').style.transform = state.doneExpanded ? 'rotate(90deg)' : 'rotate(0deg)';
+      const doneListEl = document.getElementById('done-list');
+      doneListEl.classList.toggle('hidden', !state.doneExpanded);
+      if (state.doneExpanded) {
+        doneListEl.innerHTML = doneItems.map((b, idx) => `
+          <div class="px-4 py-2.5 flex items-center justify-between gap-2 done-row cursor-pointer" style="${idx > 0 ? 'border-top: 1px solid var(--border-subtle);' : ''}" data-open-id="${esc(b.id)}">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-xs shrink-0">${boardEmoji(b)}</span>
+                <span class="text-xs font-semibold text-main truncate">${esc(b.title)}</span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] border badge-done">${esc(b.statusLabel)}</span>
+              </div>
+              <div class="text-[11px] text-dim truncate mt-0.5">${esc(b.headline)}</div>
+            </div>
+            <a href="${esc(buildDocUrl(b.docId))}" target="_blank" rel="noopener noreferrer" data-stop-prop="1"
+               class="text-[11px] font-semibold text-sub hover:opacity-80 shrink-0">開板 ↗</a>
+          </div>
+        `).join('');
+      }
+    }
+
+    async function pollSignal() {
+      try {
+        const res = await fetch(SIGNAL_URL + '?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        const seq = data && data.seq != null ? data.seq : null;
+        document.getElementById('signal-bar').textContent = seq
+          ? `⚡ 監聽中 · signal seq=${seq}（每 15 秒檢查）`
+          : '⚡ 監聽中 · signal.json 連線正常';
+        if (state.lastSeq !== null && seq !== null && seq !== state.lastSeq) {
+          toast(`偵測到新門鈴 seq=${seq}，強制同步中！`);
+          refreshCloud(false, true);
+        }
+        state.lastSeq = seq;
+      } catch (e) {
+        document.getElementById('signal-bar').textContent = '⚡ 監聽中（等待 signal.json）';
+      }
+    }
+
+    async function refreshCloud(showMsg, forceRefresh) {
+      if (!state.pin) {
+        document.getElementById('pin-modal').classList.remove('hidden');
+        return;
+      }
+      if (state.loading) return;
+      setLoading(true);
+      try {
+        const res = await callApi('getDashboardDataWithPin', {
+          pin: state.pin,
+          forceRefresh: Boolean(forceRefresh)
+        });
+        if (!res || !res.ok) {
+          state.pin = '';
+          writeStorage(PIN_KEY, '');
+          document.getElementById('pin-modal').classList.remove('hidden');
+          toast((res && res.error) || '請重新輸入 PIN 碼');
+          return;
+        }
+        state.boards = (res.data && res.data.boards) || [];
+        document.getElementById('sync-pill').textContent = ((res.data && res.data.refreshedAt) || '').slice(-5) || '--:--';
+        render();
+        if (state.activeDetailId) openDetail(state.activeDetailId);
+        if (showMsg) toast('已強制同步全部最新白板');
+      } catch (err) {
+        toast('雲端同步失敗，請稍後再試');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    // Event Wiring
+    document.getElementById('pill-filters').addEventListener('click', e => {
+      const btn = e.target.closest('.pill-btn');
+      if (!btn) return;
+      state.filter = btn.dataset.filter;
+      render();
+    });
+
+    document.getElementById('acct-select').addEventListener('change', e => {
+      state.acct = e.target.value;
+      writeStorage(ACCT_KEY, state.acct);
+      render();
+      toast(state.acct === 'auto' ? '已改回系統預設開啟帳號' : `所有白板連結已鎖定 /u/${state.acct}/ 直開`);
+    });
+    document.getElementById('search-input').addEventListener('input', e => { state.search = e.target.value; render(); });
+    document.getElementById('toggle-done-btn').addEventListener('click', () => { state.doneExpanded = !state.doneExpanded; render(); });
+    document.getElementById('primary-list').addEventListener('click', e => {
+      if (e.target.closest('[data-stop-prop]')) return;
+      const card = e.target.closest('[data-open-id]');
+      if (card) openDetail(card.dataset.openId);
+    });
+    document.getElementById('done-list').addEventListener('click', e => {
+      if (e.target.closest('[data-stop-prop]')) return;
+      const row = e.target.closest('[data-open-id]');
+      if (row) openDetail(row.dataset.openId);
+    });
+    document.getElementById('close-detail-btn').addEventListener('click', closeDetail);
+    document.getElementById('detail-modal').addEventListener('click', e => {
+      if (e.target.id === 'detail-modal') closeDetail();
+    });
+
+    const PERSON_TARGETS = ['Antigravity', 'Gemini', '助理'];
+    function toggleMultiChoice(currentArr, val, fallbackVal) {
+      if (PERSON_TARGETS.includes(val)) {
+        let cur = (currentArr || []).filter(t => PERSON_TARGETS.includes(t));
+        cur = cur.includes(val) ? cur.filter(t => t !== val) : [...cur, val];
+        if (cur.length === 0) return [fallbackVal];
+        if (cur.length === PERSON_TARGETS.length) return ['所有人'];
+        return PERSON_TARGETS.filter(p => cur.includes(p));
+      }
+      return [val];
+    }
+    function formatSelection(arr) {
+      const sel = arr || [''];
+      return sel.every(t => PERSON_TARGETS.includes(t)) ? sel.join('、') : (sel[0] || '');
+    }
+    function syncTargetPills() {
+      const selT = state.replyTargets || [''];
+      const selB = state.replyBalls || ['same'];
+      document.querySelectorAll('#d-target-row [data-target]').forEach(el => {
+        el.classList.toggle('active', selT.includes(el.dataset.target));
+      });
+      document.querySelectorAll('#d-ball-row [data-ball]').forEach(el => {
+        el.classList.toggle('active', selB.includes(el.dataset.ball));
+      });
+    }
+    document.getElementById('d-target-row').addEventListener('click', e => {
+      const btn = e.target.closest('[data-target]');
+      if (!btn) return;
+      state.replyTargets = toggleMultiChoice(state.replyTargets, btn.dataset.target, '');
+      syncTargetPills();
+    });
+    document.getElementById('d-ball-row').addEventListener('click', e => {
+      const btn = e.target.closest('[data-ball]');
+      if (!btn) return;
+      state.replyBalls = toggleMultiChoice(state.replyBalls, btn.dataset.ball, 'same');
+      syncTargetPills();
+    });
+
+    document.getElementById('d-reply-send').addEventListener('click', async () => {
+      const b = state.boards.find(x => x.id === state.activeDetailId);
+      const input = document.getElementById('d-reply-input');
+      const sendBtn = document.getElementById('d-reply-send');
+      const txt = (input.value || '').trim();
+      if (!b || !txt) { toast('請先輸入回覆內容'); return; }
+      const target = formatSelection(state.replyTargets);
+      const rawBall = formatSelection(state.replyBalls);
+      const ball = rawBall === 'same' ? target : rawBall;
+
+      sendBtn.disabled = true;
+      sendBtn.textContent = '送出中…';
+      try {
+        const res = await callApi('postWhiteboardReplyWithPin', {
+          pin: state.pin,
+          boardId: b.id,
+          docId: b.docId,
+          text: txt,
+          target: target,
+          ball: ball
+        });
+        if (res && res.ok) {
+          input.value = '';
+          toast('已直接寫入 Google 白板！');
+          await refreshCloud(false, true);
+        } else {
+          toast('寫入失敗：' + ((res && res.error) || '請檢查權限'));
+        }
+      } catch (err) {
+        toast('送出失敗，請檢查網路連線');
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = '送出到白板 ↵';
+      }
+    });
+
+    document.getElementById('d-note-input').addEventListener('input', e => {
+      const b = state.boards.find(x => x.id === state.activeDetailId);
+      if (!b) return;
+      b.note = e.target.value;
+      persistBoard(b);
+      render();
+    });
+
+    // 手動按刷新：一律傳 forceRefresh = true 繞過後端所有快取
+    document.getElementById('refresh-btn').addEventListener('click', () => refreshCloud(true, true));
+
+    document.getElementById('lock-btn').addEventListener('click', () => {
+      document.getElementById('pin-cancel').classList.toggle('hidden', !state.pin);
+      document.getElementById('pin-error').classList.add('hidden');
+      document.getElementById('pin-input').value = '';
+      document.getElementById('pin-modal').classList.remove('hidden');
+    });
+    document.getElementById('pin-cancel').addEventListener('click', () => document.getElementById('pin-modal').classList.add('hidden'));
+
+    document.getElementById('pin-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const val = document.getElementById('pin-input').value.trim();
+      const err = document.getElementById('pin-error');
+      const btn = document.getElementById('pin-submit');
+      if (!val) { err.textContent = '請輸入 PIN 碼'; err.classList.remove('hidden'); return; }
+      err.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = '驗證並載入中…';
+      try {
+        const res = await callApi('verifyPinAndLoad', { pin: val, forceRefresh: true });
+        if (!res || !res.ok) {
+          err.textContent = (res && res.error) || 'PIN 錯誤';
+          err.classList.remove('hidden');
+          return;
+        }
+        state.pin = val;
+        writeStorage(PIN_KEY, val);
+        state.boards = (res.data && res.data.boards) || [];
+        document.getElementById('sync-pill').textContent = ((res.data && res.data.refreshedAt) || '').slice(-5) || '--:--';
+        document.getElementById('pin-modal').classList.add('hidden');
+        render();
+        toast('已解鎖並記住此裝置');
+      } catch (ex) {
+        err.textContent = '連線失敗，請確認後端已更新部署（v8）';
+        err.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '解鎖並記住手機';
+      }
+    });
+
+    document.getElementById('hackathon-btn').addEventListener('click', () => {
+      state.hackathon = !state.hackathon;
+      const btn = document.getElementById('hackathon-btn');
+      if (state.hackathon) {
+        btn.textContent = '⚡ 15s 開';
+        btn.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-amber-300 text-slate-950';
+        pollSignal();
+        state.timer = setInterval(pollSignal, 15000);
+        toast('已開啟 15 秒門鈴自動同步');
+      } else {
+        btn.textContent = '⚡ 15s';
+        btn.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-semibold header-pill';
+        clearInterval(state.timer);
+        document.getElementById('signal-bar').textContent = '點卡片看細節・按 ↻ 強制同步最新白板';
+      }
+    });
+
+    document.getElementById('copy-btn').addEventListener('click', () => {
+      const txt = state.boards.filter(b => ['decide', 'read'].includes(normCat(b))).map(b => `- ${b.title}：${b.headline}`).join('\n');
+      if (!txt) { toast('目前沒有待拍板或待閱讀項目'); return; }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => toast('已複製待辦'));
+      else { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('已複製待辦'); } catch (e) {} ta.remove(); }
+    });
+
+    // 註冊 PWA Service Worker（僅於獨立網頁外殼啟用）
+    if (!IS_GAS && 'serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // 初始啟動：已有 PIN 則強制拉最新資料，否則跳出 PIN 解鎖視窗
+    render();
+    if (state.pin) {
+      refreshCloud(false, true);
+    } else {
+      document.getElementById('pin-modal').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>

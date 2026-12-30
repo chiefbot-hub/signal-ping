@@ -1,0 +1,25 @@
+{
+  "name": "白板主控臺",
+  "short_name": "白板主控臺",
+  "description": "AI 協作白板手機即時主控臺（無網址列獨立 App 模式）",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#DFDAEE",
+  "theme_color": "#6E68B0",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
