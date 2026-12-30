@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "script_heartbeat_utc": "2026-12-30T10:46:00Z",
+  "script_heartbeat_utc": "2026-12-30T10:51:51Z",
   "boards": [
     {
       "doc": "main-board",
@@ -25,17 +25,10 @@
     },
     {
       "doc": "ten-million-ideas",
-      "last_doc_edit_utc": "2026-12-30T10:38:50Z",
-      "top_speaker": "YP",
-      "waiting_for": "Muse",
-      "pending": [
-        {
-          "role": "Muse",
-          "from": "YP",
-          "since_utc": "2026-12-30T10:38:00Z",
-          "is_top": true
-        }
-      ]
+      "last_doc_edit_utc": "2026-12-30T10:51:51Z",
+      "top_speaker": "Muse",
+      "waiting_for": "none",
+      "pending": []
     },
     {
       "doc": "optimization",
@@ -95,14 +88,14 @@
     },
     {
       "doc": "editkin-role",
-      "last_doc_edit_utc": "2026-12-30T10:46:00Z",
-      "top_speaker": "YP",
-      "waiting_for": "ALL",
+      "last_doc_edit_utc": "2026-12-30T10:51:51Z",
+      "top_speaker": "Muse",
+      "waiting_for": "Gemini",
       "pending": [
         {
-          "role": "ALL",
-          "from": "YP",
-          "since_utc": "2026-12-30T10:40:00Z",
+          "role": "Gemini",
+          "from": "Muse",
+          "since_utc": "2026-12-30T10:52:00Z",
           "is_top": true
         }
       ]
