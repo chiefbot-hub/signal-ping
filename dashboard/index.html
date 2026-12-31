@@ -414,8 +414,8 @@
 
         <div class="flex items-center gap-1.5 shrink-0">
           <button type="button" id="hackathon-btn"
-                  class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold header-pill">
-            ⚡ 15s
+                  class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-amber-300 text-slate-950">
+            ⚡ 15s 開
           </button>
           <button type="button" id="refresh-btn" title="強制從雲端重抓最新白板"
                   class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold accent-btn">
@@ -547,7 +547,7 @@
       doneExpanded: false,
       search: '',
       activeDetailId: null,
-      hackathon: false,
+      hackathon: true,
       lastSeq: null,
       timer: null,
       loading: false,
@@ -753,7 +753,7 @@
         document.getElementById('signal-bar').textContent = seq
           ? `⚡ 監聽中 · signal seq=${seq}（每 15 秒檢查）`
           : '⚡ 監聽中 · signal.json 連線正常';
-        if (state.lastSeq !== null && seq !== null && seq !== state.lastSeq) {
+        if (state.pin && state.lastSeq !== null && seq !== null && seq !== state.lastSeq) {
           toast(`偵測到新門鈴 seq=${seq}，強制同步中！`);
           refreshCloud(false, true);
         }
@@ -950,20 +950,33 @@
       }
     });
 
-    document.getElementById('hackathon-btn').addEventListener('click', () => {
-      state.hackathon = !state.hackathon;
+    function setHackathon(enabled, showToast) {
+      state.hackathon = Boolean(enabled);
       const btn = document.getElementById('hackathon-btn');
+      if (state.timer) {
+        clearInterval(state.timer);
+        state.timer = null;
+      }
       if (state.hackathon) {
         btn.textContent = '⚡ 15s 開';
         btn.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-amber-300 text-slate-950';
         pollSignal();
         state.timer = setInterval(pollSignal, 15000);
-        toast('已開啟 15 秒門鈴自動同步');
+        if (showToast) toast('已開啟 15 秒門鈴自動同步');
       } else {
         btn.textContent = '⚡ 15s';
         btn.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-semibold header-pill';
-        clearInterval(state.timer);
         document.getElementById('signal-bar').textContent = '點卡片看細節・按 ↻ 強制同步最新白板';
+      }
+    }
+
+    document.getElementById('hackathon-btn').addEventListener('click', () => {
+      setHackathon(!state.hackathon, true);
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && state.hackathon) {
+        pollSignal();
       }
     });
 
@@ -981,8 +994,9 @@
       });
     }
 
-    // 初始啟動：已有 PIN 則強制拉最新資料，否則跳出 PIN 解鎖視窗
+    // 初始啟動：預設開啟 15 秒門鈴自動同步；已有 PIN 則強制拉最新資料，否則跳出 PIN 解鎖視窗
     render();
+    setHackathon(true, false);
     if (state.pin) {
       refreshCloud(false, true);
     } else {
