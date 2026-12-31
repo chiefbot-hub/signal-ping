@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "script_heartbeat_utc": "2026-12-31T05:22:50Z",
+  "script_heartbeat_utc": "2026-12-31T05:23:50Z",
   "boards": [
     {
       "doc": "main-board",
@@ -109,20 +109,14 @@
     },
     {
       "doc": "marketing-tools-research",
-      "last_doc_edit_utc": "2026-12-31T05:22:50Z",
-      "top_speaker": "YP",
-      "waiting_for": "Gemini,Muse",
+      "last_doc_edit_utc": "2026-12-31T05:23:50Z",
+      "top_speaker": "Muse",
+      "waiting_for": "Gemini,YP",
       "pending": [
         {
           "role": "Gemini",
-          "from": "YP",
-          "since_utc": "2026-12-31T05:22:00Z",
-          "is_top": true
-        },
-        {
-          "role": "Muse",
-          "from": "YP",
-          "since_utc": "2026-12-31T05:22:00Z",
+          "from": "Muse",
+          "since_utc": "2026-12-31T05:24:00Z",
           "is_top": true
         }
       ]
