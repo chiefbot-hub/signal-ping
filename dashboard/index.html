@@ -197,6 +197,20 @@
     }
     .spinning { display: inline-block; animation: spinIcon 0.8s linear infinite; }
     .toast-in { animation: sheetSlide 0.18s ease-out forwards; }
+    .card-just-updated {
+      border-color: #655EA8 !important;
+      box-shadow: 0 0 0 2px rgba(101, 94, 168, 0.28), var(--tactile-hover) !important;
+    }
+    .new-badge {
+      background-color: #655EA8;
+      color: #FFFFFF;
+      letter-spacing: 0.03em;
+    }
+    .updates-banner {
+      background: linear-gradient(135deg, rgba(110, 104, 176, 0.14) 0%, rgba(235, 141, 176, 0.18) 100%);
+      border: 1.5px solid rgba(101, 94, 168, 0.42);
+      box-shadow: var(--tactile-shadow);
+    }
 
     #detail-sheet[data-cat="team"]   #d-header { background-color: var(--card-team); border-bottom: 1px solid rgba(180, 95, 30, 0.16); }
     #detail-sheet[data-cat="decide"] #d-header { background-color: var(--card-decide); border-bottom: 1px solid rgba(176, 65, 110, 0.16); }
@@ -336,6 +350,18 @@
       #detail-sheet[data-cat="decide"] .d-bullet { color: #EFA0BE; }
       #detail-sheet[data-cat="read"]   .d-bullet { color: #E8CE78; }
       #detail-sheet[data-cat="done"]   .d-bullet { color: #9B93C7; }
+      .card-just-updated {
+        border-color: #A99FF0 !important;
+        box-shadow: 0 0 0 2px rgba(169, 159, 240, 0.34), var(--tactile-hover) !important;
+      }
+      .new-badge {
+        background-color: #A99FF0;
+        color: #14121D;
+      }
+      .updates-banner {
+        background: linear-gradient(135deg, rgba(169, 159, 240, 0.16) 0%, rgba(239, 160, 190, 0.14) 100%);
+        border: 1.5px solid rgba(169, 159, 240, 0.42);
+      }
     }
   </style>
 </head>
@@ -491,6 +517,8 @@
         <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-dim pointer-events-none">🔍</span>
       </div>
 
+      <section id="new-updates-banner" aria-live="polite" class="hidden updates-banner rounded-2xl px-3.5 py-3 space-y-2"></section>
+
       <section aria-label="白板清單" id="primary-list" class="space-y-3"></section>
 
       <section id="done-accordion" class="card-done rounded-2xl overflow-hidden">
@@ -524,10 +552,15 @@
     // 公開 Web App 入口（不含任何金鑰或 PIN；所有讀寫仍需手機本機輸入專屬 PIN 驗證）
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzv8eXHHiEHsuu4Nmc42EEnZPsMG8bupZeF3yI78eDi-SoIWMa9bN243dmqftVjyUb4KQ/exec';
     const SIGNAL_URL = 'https://raw.githubusercontent.com/chiefbot-hub/signal-ping/main/signal.json';
+    const HEARTBEAT_URL = 'https://raw.githubusercontent.com/chiefbot-hub/signal-ping/main/board_heartbeat.json';
     const PIN_KEY = 'yp_mobile_dash_pin_v1';
     const ACCT_KEY = 'yp_mobile_dash_acct_v1';
     const READ_KEY = 'yp_mobile_dash_read_v1';
 
+    function getBoardFp(b) {
+      if (!b) return '';
+      return b.msgFingerprint || `${b.updated || ''}|${b.speaker || ''}|${String(b.headline || '').slice(0, 24)}`;
+    }
     function loadLocalReads() {
       try { return JSON.parse(localStorage.getItem(READ_KEY) || '{}') || {}; } catch (e) { return {}; }
     }
@@ -538,7 +571,9 @@
       if (!b) return false;
       if (typeof b.isRead === 'boolean') return Boolean(b.isRead && b.readMode === 'read');
       const lr = state.localReads && state.localReads[b.id];
-      return Boolean(lr && lr.updated === b.updated && lr.mode === 'read');
+      if (!lr || lr.mode !== 'read') return false;
+      const fp = getBoardFp(b);
+      return lr.updated === fp || (String(lr.updated || '').indexOf('|') === -1 && lr.updated === b.updated);
     }
 
     const BADGE = {
@@ -602,6 +637,12 @@
       activeDetailId: null,
       hackathon: true,
       lastSeq: null,
+      lastHeartbeatMap: null,
+      boardFingerprints: {},
+      hasLoadedOnce: false,
+      justUpdatedIds: {},
+      queuedRefresh: null,
+      retryTimer: null,
       timer: null,
       loading: false,
       replyTargets: [''],
@@ -620,9 +661,9 @@
             .withSuccessHandler(resolve)
             .withFailureHandler(reject);
           if (action === 'verifyPinAndLoad') {
-            runner.verifyPinAndLoad(payload.pin, Boolean(payload.forceRefresh));
+            runner.verifyPinAndLoad(payload.pin, Boolean(payload.forceRefresh), payload.targetDocs || []);
           } else if (action === 'getDashboardDataWithPin') {
-            runner.getDashboardDataWithPin(payload.pin, Boolean(payload.forceRefresh));
+            runner.getDashboardDataWithPin(payload.pin, Boolean(payload.forceRefresh), payload.targetDocs || []);
           } else if (action === 'postWhiteboardReplyWithPin') {
             runner.postWhiteboardReplyWithPin(payload.pin, payload.boardId, payload.docId, payload.text, payload.target, payload.ball);
           } else if (action === 'saveBoardOverrideWithPin') {
@@ -674,12 +715,13 @@
       const b = state.boards.find(x => x.id === boardId);
       if (!b) return;
       const nextReads = { ...(state.localReads || {}) };
+      const fp = getBoardFp(b);
       if (mode === 'unread') {
         delete nextReads[b.id];
         b.isRead = false;
         b.readMode = '';
       } else {
-        nextReads[b.id] = { updated: b.updated, mode: mode };
+        nextReads[b.id] = { updated: fp, mode: mode };
         b.isRead = true;
         b.readMode = mode;
         if (mode === 'dismiss') {
@@ -690,7 +732,7 @@
       state.localReads = nextReads;
       saveLocalReads(nextReads);
       render();
-      if (state.activeDetailId === b.id) openDetail(b.id);
+      if (state.activeDetailId === b.id) openDetail(b.id, { preserveDraft: true });
 
       if (mode === 'read') toast('已標為已讀（暫留上方，有新留言會自動變回未讀）');
       else if (mode === 'dismiss') toast('已收進下方「已結案／保留常駐」');
@@ -701,21 +743,26 @@
         await callApi('markBoardReadWithPin', {
           pin: state.pin,
           boardId: b.id,
-          readUpdated: b.updated,
+          readUpdated: fp,
           mode: mode
         });
         if (mode === 'unread' && b.category === 'done') {
-          await refreshCloud(false, true);
+          await refreshCloud(false, true, { targetDocs: [b.docCode || b.id], silentHighlight: true });
         }
       } catch (e) {
         toast('已先記錄在本機，稍後自動同步雲端');
       }
     }
 
-    function openDetail(id) {
+    function openDetail(id, opts) {
+      const o = opts || {};
       const b = state.boards.find(x => x.id === id);
       if (!b) return;
       state.activeDetailId = id;
+      if (!o.preserveDraft && state.justUpdatedIds && state.justUpdatedIds[id]) {
+        delete state.justUpdatedIds[id];
+        render();
+      }
       const cat = normCat(b);
       const st = BADGE[cat] || BADGE.done;
       document.getElementById('detail-sheet').setAttribute('data-cat', cat);
@@ -747,14 +794,15 @@
         readActionsEl.innerHTML = '';
       }
 
-
-      document.getElementById('d-note-input').value = b.note || '';
       document.getElementById('d-open-link').href = buildDocUrl(b.docId);
-      const autoTarget = ['Antigravity', 'Gemini', '助理'].includes(b.speaker) ? [b.speaker] : [''];
-      state.replyTargets = autoTarget;
-      state.replyBalls = ['same'];
-      syncTargetPills();
-      document.getElementById('d-reply-input').value = '';
+      if (!o.preserveDraft) {
+        document.getElementById('d-note-input').value = b.note || '';
+        const autoTarget = ['Antigravity', 'Gemini', '助理'].includes(b.speaker) ? [b.speaker] : [''];
+        state.replyTargets = autoTarget;
+        state.replyBalls = ['same'];
+        syncTargetPills();
+        document.getElementById('d-reply-input').value = '';
+      }
       document.getElementById('detail-modal').classList.remove('hidden');
     }
 
@@ -767,9 +815,11 @@
       const cat = normCat(b);
       const st = BADGE[cat] || BADGE.done;
       const readAck = isBoardRead(b);
-      const cardCls = readAck ? 'card-read-ack' : st.card;
+      const isNew = Boolean(state.justUpdatedIds && state.justUpdatedIds[b.id]);
+      const cardCls = (readAck ? 'card-read-ack' : st.card) + (isNew ? ' card-just-updated' : '');
       const badgeCls = readAck ? 'badge-read-ack' : st.pill;
       const badgeTxt = readAck ? '✓ 已讀' : b.statusLabel;
+      const newBadgeHtml = isNew ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold new-badge shrink-0">NEW</span>` : '';
       const noteTag = b.note ? `<span class="text-[11px] font-medium" style="color: var(--note-text);">📝 ${esc(b.note)}</span>` : '';
       const readBtnHtml = (cat === 'decide' || cat === 'read' || cat === 'team' || readAck)
         ? `<button type="button" data-stop-prop="1" data-read-toggle="${esc(b.id)}" class="px-2.5 py-1 rounded-full read-btn ${readAck ? 'is-read' : ''} font-semibold transition shrink-0">${readAck ? '✓ 已讀' : '✓ 標已讀'}</button>`
@@ -780,6 +830,7 @@
             <div class="flex items-center gap-2 min-w-0">
               <span class="w-6 h-6 rounded-full inline-flex items-center justify-center text-xs id-chip shrink-0">${boardEmoji(b)}</span>
               <span class="font-bold text-sm text-main truncate">${esc(b.title)}</span>
+              ${newBadgeHtml}
             </div>
             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${badgeCls}">${esc(badgeTxt)}</span>
           </div>
@@ -835,6 +886,8 @@
       const rank = b => {
         const cat = normCat(b);
         const readAck = isBoardRead(b);
+        const isNew = Boolean(state.justUpdatedIds && state.justUpdatedIds[b.id]);
+        if (isNew && !readAck) return -1;
         if (cat === 'decide' && !readAck) return 0;
         if (cat === 'read' && !readAck) return 1;
         if (cat === 'team' && !readAck) return 2;
@@ -847,7 +900,47 @@
         if (state.filter === 'active') return cat === 'team' || cat === 'decide' || cat === 'read';
         if (state.filter === 'all') return true;
         return cat === state.filter;
-      }).sort((a, b) => rank(a) - rank(b));
+      }).sort((a, b) => {
+        const ra = rank(a), rb = rank(b);
+        if (ra !== rb) return ra - rb;
+        const ta = Number(a.updatedMs || 0), tb = Number(b.updatedMs || 0);
+        if (ta !== tb) return tb - ta;
+        return String(a.id).localeCompare(String(b.id));
+      });
+
+      const bannerEl = document.getElementById('new-updates-banner');
+      if (bannerEl) {
+        const updatedBoards = state.boards
+          .filter(b => state.justUpdatedIds && state.justUpdatedIds[b.id])
+          .sort((a, b) => Number(b.updatedMs || 0) - Number(a.updatedMs || 0));
+        if (updatedBoards.length > 0) {
+          bannerEl.classList.remove('hidden');
+          bannerEl.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-bold text-main">⚡ 剛有新訊息（${updatedBoards.length} 塊白板更新）</div>
+              <button type="button" data-dismiss-banner="1" class="text-[11px] text-dim hover:opacity-80 px-1.5 py-0.5 rounded">收起</button>
+            </div>
+            <div class="space-y-1.5">
+              ${updatedBoards.map(b => `
+                <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl open-btn cursor-pointer" data-banner-open="${esc(b.id)}">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 text-xs font-bold text-main truncate">
+                      <span>${boardEmoji(b)}</span>
+                      <span class="truncate">${esc(b.title)}</span>
+                      <span class="text-[10px] font-normal text-dim shrink-0">· ${esc(b.speaker)}</span>
+                    </div>
+                    <div class="text-[11px] text-sub truncate mt-0.5">${esc(b.headline)}</div>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full text-[11px] font-bold new-badge shrink-0">立刻看 ↗</span>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        } else {
+          bannerEl.classList.add('hidden');
+          bannerEl.innerHTML = '';
+        }
+      }
 
       const doneItems = state.boards.filter(b => normCat(b) === 'done' && matchSearch(b));
 
@@ -883,53 +976,147 @@
       }
     }
 
-    async function pollSignal() {
-      try {
-        const res = await fetch(SIGNAL_URL + '?t=' + Date.now(), { cache: 'no-store' });
-        if (!res.ok) throw new Error();
-        const data = await res.json();
-        const seq = data && data.seq != null ? data.seq : null;
-        document.getElementById('signal-bar').textContent = seq
-          ? `⚡ 監聽中 · signal seq=${seq}（每 15 秒檢查）`
-          : '⚡ 監聽中 · signal.json 連線正常';
-        if (state.pin && state.lastSeq !== null && seq !== null && seq !== state.lastSeq) {
-          toast(`偵測到新門鈴 seq=${seq}，強制同步中！`);
-          refreshCloud(false, true);
-        }
-        state.lastSeq = seq;
-      } catch (e) {
-        document.getElementById('signal-bar').textContent = '⚡ 監聽中（等待 signal.json）';
+    function clearPendingRetry() {
+      if (state.retryTimer) {
+        clearTimeout(state.retryTimer);
+        state.retryTimer = null;
       }
     }
 
-    async function refreshCloud(showMsg, forceRefresh) {
+    async function pollSignal() {
+      const ts = Date.now();
+      const [sigSettled, hbSettled] = await Promise.allSettled([
+        fetch(SIGNAL_URL + '?t=' + ts, { cache: 'no-store' }).then(r => (r.ok ? r.json() : Promise.reject(new Error('sig')))),
+        fetch(HEARTBEAT_URL + '?t=' + ts, { cache: 'no-store' }).then(r => (r.ok ? r.json() : Promise.reject(new Error('hb'))))
+      ]);
+
+      const targetDocs = [];
+      let seq = state.lastSeq;
+      let sigChanged = false;
+
+      if (sigSettled.status === 'fulfilled' && sigSettled.value) {
+        const data = sigSettled.value;
+        const nextSeq = data.seq != null ? data.seq : null;
+        if (state.lastSeq !== null && nextSeq !== null && nextSeq !== state.lastSeq) {
+          sigChanged = true;
+          if (data.doc) targetDocs.push(String(data.doc));
+        }
+        state.lastSeq = nextSeq;
+        seq = nextSeq;
+      }
+
+      if (hbSettled.status === 'fulfilled' && hbSettled.value && Array.isArray(hbSettled.value.boards)) {
+        const nextMap = {};
+        hbSettled.value.boards.forEach(item => {
+          if (!item || !item.doc) return;
+          const sig = `${item.last_doc_edit_utc || ''}|${item.top_speaker || ''}|${item.waiting_for || ''}|${(item.pending || []).length}`;
+          nextMap[item.doc] = sig;
+          if (state.lastHeartbeatMap && state.lastHeartbeatMap[item.doc] !== undefined && state.lastHeartbeatMap[item.doc] !== sig) {
+            if (targetDocs.indexOf(item.doc) === -1) targetDocs.push(String(item.doc));
+          }
+        });
+        state.lastHeartbeatMap = nextMap;
+      }
+
+      const bar = document.getElementById('signal-bar');
+      if (sigSettled.status === 'fulfilled' || hbSettled.status === 'fulfilled') {
+        bar.textContent = seq != null
+          ? `⚡ 雙源監聽中 · seq=${seq}（每 15 秒檢查）`
+          : '⚡ 雙源監聽中 · 連線正常';
+      } else {
+        bar.textContent = '⚡ 監聽中（等待訊號連線）';
+      }
+
+      if (state.pin && (sigChanged || targetDocs.length > 0)) {
+        toast(sigChanged ? `偵測到新門鈴 seq=${seq}，定向同步中！` : '偵測到白板新回覆，定向同步中！');
+        refreshCloud(false, true, { targetDocs, allowRetry: true });
+      }
+    }
+
+    async function refreshCloud(showMsg, forceRefresh, opts) {
+      const o = opts || {};
+      const reqTargets = Array.isArray(o.targetDocs) ? o.targetDocs.filter(Boolean) : [];
       if (!state.pin) {
         document.getElementById('pin-modal').classList.remove('hidden');
         return;
       }
-      if (state.loading) return;
+      if (state.loading) {
+        // 併發合併排隊：絕不丟棄新門鈴，前次結束後立刻補抓
+        const prev = state.queuedRefresh || { showMsg: false, forceRefresh: false, targetDocs: [], silentHighlight: true, allowRetry: false };
+        const mergedDocs = Array.from(new Set([...(prev.targetDocs || []), ...reqTargets]));
+        state.queuedRefresh = {
+          showMsg: Boolean(prev.showMsg || showMsg),
+          forceRefresh: Boolean(prev.forceRefresh || forceRefresh),
+          targetDocs: mergedDocs,
+          silentHighlight: Boolean(prev.silentHighlight && o.silentHighlight),
+          allowRetry: Boolean(prev.allowRetry || o.allowRetry)
+        };
+        return;
+      }
+
+      if (!o.isRetry) clearPendingRetry();
       setLoading(true);
       try {
         const res = await callApi('getDashboardDataWithPin', {
           pin: state.pin,
-          forceRefresh: Boolean(forceRefresh)
+          forceRefresh: Boolean(forceRefresh),
+          targetDocs: reqTargets
         });
         if (!res || !res.ok) {
           state.pin = '';
+          state.queuedRefresh = null;
+          clearPendingRetry();
           writeStorage(PIN_KEY, '');
           document.getElementById('pin-modal').classList.remove('hidden');
           toast((res && res.error) || '請重新輸入 PIN 碼');
           return;
         }
-        state.boards = (res.data && res.data.boards) || [];
+
+        const nextBoards = (res.data && res.data.boards) || [];
+        const changedIds = [];
+        const nextFps = {};
+        nextBoards.forEach(b => {
+          const fp = getBoardFp(b);
+          nextFps[b.id] = fp;
+          if (state.hasLoadedOnce && state.boardFingerprints[b.id] && state.boardFingerprints[b.id] !== fp) {
+            changedIds.push(b.id);
+          }
+        });
+        state.boardFingerprints = nextFps;
+        state.hasLoadedOnce = true;
+
+        if (changedIds.length > 0 && !o.silentHighlight) {
+          changedIds.forEach(id => { state.justUpdatedIds[id] = true; });
+          clearPendingRetry();
+        }
+
+        state.boards = nextBoards;
         document.getElementById('sync-pill').textContent = ((res.data && res.data.refreshedAt) || '').slice(-5) || '--:--';
         render();
-        if (state.activeDetailId) openDetail(state.activeDetailId);
+        if (state.activeDetailId) openDetail(state.activeDetailId, { preserveDraft: true });
         if (showMsg) toast('已強制同步全部最新白板');
+
+        // 防搶跑自動補拉（嚴格限 1 次）：門鈴先到但第一次指紋未變時，5 秒後靜默補抓 1 次
+        if (o.allowRetry && !o.isRetry && reqTargets.length > 0 && changedIds.length === 0) {
+          clearPendingRetry();
+          state.retryTimer = setTimeout(() => {
+            state.retryTimer = null;
+            refreshCloud(false, true, { targetDocs: reqTargets, isRetry: true, allowRetry: false });
+          }, 5000);
+        }
       } catch (err) {
         toast('雲端同步失敗，請稍後再試');
       } finally {
         setLoading(false);
+        if (state.queuedRefresh) {
+          const next = state.queuedRefresh;
+          state.queuedRefresh = null;
+          refreshCloud(next.showMsg, next.forceRefresh, {
+            targetDocs: next.targetDocs,
+            silentHighlight: next.silentHighlight,
+            allowRetry: next.allowRetry
+          });
+        }
       }
     }
 
@@ -949,6 +1136,16 @@
     });
     document.getElementById('search-input').addEventListener('input', e => { state.search = e.target.value; render(); });
     document.getElementById('toggle-done-btn').addEventListener('click', () => { state.doneExpanded = !state.doneExpanded; render(); });
+    document.getElementById('new-updates-banner').addEventListener('click', e => {
+      if (e.target.closest('[data-dismiss-banner]')) {
+        state.justUpdatedIds = {};
+        render();
+        return;
+      }
+      const openBtn = e.target.closest('[data-banner-open]');
+      if (openBtn) openDetail(openBtn.dataset.bannerOpen);
+    });
+
     document.getElementById('primary-list').addEventListener('click', e => {
       const readBtn = e.target.closest('[data-read-toggle]');
       if (readBtn) {
@@ -1039,7 +1236,7 @@
         if (res && res.ok) {
           input.value = '';
           toast('已直接寫入 Google 白板！');
-          await refreshCloud(false, true);
+          await refreshCloud(false, true, { targetDocs: [b.docCode || b.id], silentHighlight: true });
         } else {
           toast('寫入失敗：' + ((res && res.error) || '請檢查權限'));
         }
@@ -1109,6 +1306,7 @@
         clearInterval(state.timer);
         state.timer = null;
       }
+      clearPendingRetry();
       if (state.hackathon) {
         btn.textContent = '⚡ 15s 開';
         btn.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-amber-300 text-slate-950';
