@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'whiteboard-dash-shell-v6';
+const SHELL_CACHE = 'whiteboard-dash-shell-v7';
 const SHELL_ASSETS = [
   './manifest.json',
   './icon-192.png',

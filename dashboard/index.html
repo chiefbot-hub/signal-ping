@@ -732,7 +732,7 @@
       ).join('');
 
       const readActionsEl = document.getElementById('d-read-actions');
-      if (cat === 'read' || cat === 'decide') {
+      if (cat === 'read' || cat === 'decide' || cat === 'team') {
         if (!readAck) {
           readActionsEl.innerHTML = `<button type="button" data-detail-read="read" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold read-btn transition">✓ 標為已讀</button>`;
         } else {
@@ -771,7 +771,7 @@
       const badgeCls = readAck ? 'badge-read-ack' : st.pill;
       const badgeTxt = readAck ? '✓ 已讀' : b.statusLabel;
       const noteTag = b.note ? `<span class="text-[11px] font-medium" style="color: var(--note-text);">📝 ${esc(b.note)}</span>` : '';
-      const readBtnHtml = (cat === 'read' || readAck)
+      const readBtnHtml = (cat === 'decide' || cat === 'read' || cat === 'team' || readAck)
         ? `<button type="button" data-stop-prop="1" data-read-toggle="${esc(b.id)}" class="px-2.5 py-1 rounded-full read-btn ${readAck ? 'is-read' : ''} font-semibold transition shrink-0">${readAck ? '✓ 已讀' : '✓ 標已讀'}</button>`
         : '';
       return `
@@ -803,7 +803,7 @@
       state.boards.forEach(b => {
         const cat = normCat(b);
         const readAck = isBoardRead(b);
-        if (cat === 'team') { c.team++; c.active++; }
+        if (cat === 'team') { if (!readAck) c.team++; c.active++; }
         else if (cat === 'decide') { if (!readAck) c.decide++; c.active++; }
         else if (cat === 'read') { if (!readAck) c.read++; c.active++; }
         else { c.done++; }
@@ -837,8 +837,8 @@
         const readAck = isBoardRead(b);
         if (cat === 'decide' && !readAck) return 0;
         if (cat === 'read' && !readAck) return 1;
-        if (cat === 'team') return 2;
-        if ((cat === 'decide' || cat === 'read') && readAck) return 3;
+        if (cat === 'team' && !readAck) return 2;
+        if ((cat === 'decide' || cat === 'read' || cat === 'team') && readAck) return 3;
         return 4;
       };
       const primary = state.boards.filter(b => {
