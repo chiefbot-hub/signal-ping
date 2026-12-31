@@ -113,6 +113,12 @@
     .card-team { background-color: var(--card-team); }
     .card-decide { background-color: var(--card-decide); }
     .card-read { background-color: var(--card-read); }
+    .card-read-ack {
+      background-color: #F2EFE3;
+      border: 1px dashed rgba(84, 74, 138, 0.22);
+      opacity: 0.84;
+      box-shadow: var(--pill-shadow);
+    }
     .card-done {
       background-color: var(--card-done);
       border: 1px solid var(--edge-ink);
@@ -142,7 +148,20 @@
     .badge-team { background-color: var(--badge-team-bg); color: var(--badge-team-text); border: 1px solid rgba(217, 102, 24, 0.25); }
     .badge-decide { background-color: var(--badge-decide-bg); color: var(--badge-decide-text); border: 1px solid rgba(190, 62, 108, 0.28); }
     .badge-read { background-color: var(--badge-read-bg); color: var(--badge-read-text); border: 1px solid rgba(176, 126, 18, 0.28); }
+    .badge-read-ack { background-color: rgba(46, 125, 82, 0.14); color: #205B3B; border: 1px solid rgba(46, 125, 82, 0.28); }
     .badge-done { background-color: var(--badge-done-bg); color: var(--badge-done-text); border: 1px solid rgba(101, 94, 168, 0.28); }
+    .read-btn {
+      background-color: rgba(255, 255, 255, 0.90);
+      border: 1px solid rgba(46, 125, 82, 0.34);
+      color: #205B3B;
+      box-shadow: 0 1px 2px rgba(46, 125, 82, 0.10);
+    }
+    .read-btn:hover { background-color: #FFFFFF; }
+    .read-btn.is-read {
+      background-color: rgba(46, 125, 82, 0.14);
+      border-color: rgba(46, 125, 82, 0.36);
+      color: #205B3B;
+    }
     .done-row:hover { background-color: rgba(255, 255, 255, 0.45); }
     .dot-team {
       width: 9px; height: 9px; border-radius: 9999px; display: inline-block; flex-shrink: 0;
@@ -259,11 +278,29 @@
       .card-team { border-left: 3.5px solid #F2A66E; }
       .card-decide { border-left: 3.5px solid #EFA0BE; }
       .card-read { border-left: 3.5px solid #E8CE78; }
+      .card-read-ack {
+        background-color: #1B1A22;
+        border: 1px dashed rgba(212, 206, 255, 0.14);
+        border-left: 3.5px solid rgba(134, 206, 160, 0.55);
+        opacity: 0.78;
+      }
       .card-done { border-left: 3.5px solid rgba(155, 147, 199, 0.75); }
       .badge-team { border-color: rgba(242, 166, 110, 0.28); }
       .badge-decide { border-color: rgba(239, 160, 190, 0.28); }
       .badge-read { border-color: rgba(232, 206, 120, 0.26); }
+      .badge-read-ack { background-color: rgba(134, 206, 160, 0.15); color: #A6DFBA; border-color: rgba(134, 206, 160, 0.28); }
       .badge-done { border-color: rgba(155, 147, 199, 0.26); }
+      .read-btn {
+        background-color: rgba(134, 206, 160, 0.12);
+        border-color: rgba(134, 206, 160, 0.32);
+        color: #B4E6C5;
+      }
+      .read-btn:hover { background-color: rgba(134, 206, 160, 0.22); }
+      .read-btn.is-read {
+        background-color: rgba(134, 206, 160, 0.18);
+        border-color: rgba(134, 206, 160, 0.38);
+        color: #A6DFBA;
+      }
       .dot-team { background-color: #F2A66E; border-color: #F2A66E; }
       .dot-decide { background-color: #EFA0BE; border-color: #EFA0BE; }
       .dot-read { background-color: #E8CE78; border-color: #E8CE78; }
@@ -388,7 +425,8 @@
         </div>
       </div>
 
-      <div id="d-footer" class="px-5 py-3 flex items-center justify-end">
+      <div id="d-footer" class="px-5 py-3 flex items-center justify-between gap-2">
+        <div id="d-read-actions" class="flex items-center gap-1.5 flex-wrap"></div>
         <a id="d-open-link" href="#" target="_blank" rel="noopener noreferrer"
            class="px-3 py-1.5 rounded-lg text-[11px] font-semibold open-btn transition shrink-0">
           開啟原檔 ↗
@@ -488,6 +526,20 @@
     const SIGNAL_URL = 'https://raw.githubusercontent.com/chiefbot-hub/signal-ping/main/signal.json';
     const PIN_KEY = 'yp_mobile_dash_pin_v1';
     const ACCT_KEY = 'yp_mobile_dash_acct_v1';
+    const READ_KEY = 'yp_mobile_dash_read_v1';
+
+    function loadLocalReads() {
+      try { return JSON.parse(localStorage.getItem(READ_KEY) || '{}') || {}; } catch (e) { return {}; }
+    }
+    function saveLocalReads(map) {
+      try { localStorage.setItem(READ_KEY, JSON.stringify(map || {})); } catch (e) {}
+    }
+    function isBoardRead(b) {
+      if (!b) return false;
+      if (typeof b.isRead === 'boolean') return Boolean(b.isRead && b.readMode === 'read');
+      const lr = state.localReads && state.localReads[b.id];
+      return Boolean(lr && lr.updated === b.updated && lr.mode === 'read');
+    }
 
     const BADGE = {
       team: { pill: 'badge-team', card: 'card-team' },
@@ -542,6 +594,7 @@
     let state = {
       pin: readStorage(PIN_KEY, ''),
       acct: readStorage(ACCT_KEY, '0'),
+      localReads: loadLocalReads(),
       boards: [],
       filter: 'active',
       doneExpanded: false,
@@ -574,6 +627,8 @@
             runner.postWhiteboardReplyWithPin(payload.pin, payload.boardId, payload.docId, payload.text, payload.target, payload.ball);
           } else if (action === 'saveBoardOverrideWithPin') {
             runner.saveBoardOverrideWithPin(payload.pin, payload.boardId, payload.category, payload.statusLabel, payload.note, payload.pinnedUpdated);
+          } else if (action === 'markBoardReadWithPin') {
+            runner.markBoardReadWithPin(payload.pin, payload.boardId, payload.readUpdated, payload.mode);
           } else {
             reject(new Error('UNKNOWN_ACTION'));
           }
@@ -607,12 +662,54 @@
         callApi('saveBoardOverrideWithPin', {
           pin: state.pin,
           boardId: b.id,
-          category: b.category,
-          statusLabel: b.statusLabel,
+          category: '',
+          statusLabel: '',
           note: b.note,
-          pinnedUpdated: b.updated
+          pinnedUpdated: ''
         }).catch(() => {});
       }, 450);
+    }
+
+    async function setBoardReadMode(boardId, mode) {
+      const b = state.boards.find(x => x.id === boardId);
+      if (!b) return;
+      const nextReads = { ...(state.localReads || {}) };
+      if (mode === 'unread') {
+        delete nextReads[b.id];
+        b.isRead = false;
+        b.readMode = '';
+      } else {
+        nextReads[b.id] = { updated: b.updated, mode: mode };
+        b.isRead = true;
+        b.readMode = mode;
+        if (mode === 'dismiss') {
+          b.category = 'done';
+          b.statusLabel = '已讀收起';
+        }
+      }
+      state.localReads = nextReads;
+      saveLocalReads(nextReads);
+      render();
+      if (state.activeDetailId === b.id) openDetail(b.id);
+
+      if (mode === 'read') toast('已標為已讀（暫留上方，有新留言會自動變回未讀）');
+      else if (mode === 'dismiss') toast('已收進下方「已結案／保留常駐」');
+      else toast('已恢復為未讀');
+
+      if (!state.pin) return;
+      try {
+        await callApi('markBoardReadWithPin', {
+          pin: state.pin,
+          boardId: b.id,
+          readUpdated: b.updated,
+          mode: mode
+        });
+        if (mode === 'unread' && b.category === 'done') {
+          await refreshCloud(false, true);
+        }
+      } catch (e) {
+        toast('已先記錄在本機，稍後自動同步雲端');
+      }
     }
 
     function openDetail(id) {
@@ -625,13 +722,30 @@
       document.getElementById('d-id').textContent = boardEmoji(b);
       document.getElementById('d-shortcut').textContent = '暗號 ' + b.shortcut;
       const statusEl = document.getElementById('d-status');
-      statusEl.textContent = b.statusLabel;
-      statusEl.className = `px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${st.pill}`;
+      const readAck = isBoardRead(b);
+      statusEl.textContent = readAck ? '✓ 已讀' : b.statusLabel;
+      statusEl.className = `px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${readAck ? 'badge-read-ack' : st.pill}`;
       document.getElementById('d-title').textContent = b.title;
       document.getElementById('d-meta').textContent = `${b.updated} · 最後發言：${b.speaker} · 待接球：${b.ball}`;
       document.getElementById('d-details').innerHTML = (b.details || [b.headline]).map(line =>
         `<li class="flex items-start gap-2"><span class="d-bullet mt-0.5 font-bold">•</span><span>${esc(line)}</span></li>`
       ).join('');
+
+      const readActionsEl = document.getElementById('d-read-actions');
+      if (cat === 'read' || cat === 'decide') {
+        if (!readAck) {
+          readActionsEl.innerHTML = `<button type="button" data-detail-read="read" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold read-btn transition">✓ 標為已讀</button>`;
+        } else {
+          readActionsEl.innerHTML = `
+            <button type="button" data-detail-read="unread" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold open-btn transition">↺ 取消已讀</button>
+            <button type="button" data-detail-read="dismiss" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold open-btn transition">收進下方</button>
+          `;
+        }
+      } else if (b.readMode === 'dismiss') {
+        readActionsEl.innerHTML = `<button type="button" data-detail-read="unread" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold open-btn transition">↺ 移回上方</button>`;
+      } else {
+        readActionsEl.innerHTML = '';
+      }
 
 
       document.getElementById('d-note-input').value = b.note || '';
@@ -652,15 +766,22 @@
     function renderRow(b) {
       const cat = normCat(b);
       const st = BADGE[cat] || BADGE.done;
+      const readAck = isBoardRead(b);
+      const cardCls = readAck ? 'card-read-ack' : st.card;
+      const badgeCls = readAck ? 'badge-read-ack' : st.pill;
+      const badgeTxt = readAck ? '✓ 已讀' : b.statusLabel;
       const noteTag = b.note ? `<span class="text-[11px] font-medium" style="color: var(--note-text);">📝 ${esc(b.note)}</span>` : '';
+      const readBtnHtml = (cat === 'read' || readAck)
+        ? `<button type="button" data-stop-prop="1" data-read-toggle="${esc(b.id)}" class="px-2.5 py-1 rounded-full read-btn ${readAck ? 'is-read' : ''} font-semibold transition shrink-0">${readAck ? '✓ 已讀' : '✓ 標已讀'}</button>`
+        : '';
       return `
-        <div class="row-card ${st.card} px-4 py-3.5 cursor-pointer" data-open-id="${esc(b.id)}">
+        <div class="row-card ${cardCls} px-4 py-3.5 cursor-pointer" data-open-id="${esc(b.id)}">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
               <span class="w-6 h-6 rounded-full inline-flex items-center justify-center text-xs id-chip shrink-0">${boardEmoji(b)}</span>
               <span class="font-bold text-sm text-main truncate">${esc(b.title)}</span>
             </div>
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${st.pill}">${esc(b.statusLabel)}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${badgeCls}">${esc(badgeTxt)}</span>
           </div>
           <p class="mt-1.5 text-xs text-sub line-clamp-2 leading-relaxed">${esc(b.headline)}</p>
           <div class="mt-2.5 flex items-center justify-between gap-2 text-[11px] text-dim">
@@ -668,17 +789,27 @@
               <span>${esc(b.speaker)} · ${esc(b.updated)}</span>
               ${noteTag}
             </div>
-            <span class="px-2.5 py-1 rounded-full open-btn font-semibold transition shrink-0">細節／回覆 ▾</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${readBtnHtml}
+              <span class="px-2.5 py-1 rounded-full open-btn font-semibold transition shrink-0">細節／回覆 ▾</span>
+            </div>
           </div>
         </div>
       `;
     }
 
     function render() {
-      const c = { all: state.boards.length, team: 0, decide: 0, read: 0, done: 0 };
-      state.boards.forEach(b => { c[normCat(b)]++; });
+      const c = { all: state.boards.length, active: 0, team: 0, decide: 0, read: 0, done: 0 };
+      state.boards.forEach(b => {
+        const cat = normCat(b);
+        const readAck = isBoardRead(b);
+        if (cat === 'team') { c.team++; c.active++; }
+        else if (cat === 'decide') { if (!readAck) c.decide++; c.active++; }
+        else if (cat === 'read') { if (!readAck) c.read++; c.active++; }
+        else { c.done++; }
+      });
 
-      document.getElementById('cnt-active').textContent = c.team + c.decide + c.read;
+      document.getElementById('cnt-active').textContent = c.active;
       document.getElementById('cnt-team').textContent = c.team;
       document.getElementById('cnt-decide').textContent = c.decide;
       document.getElementById('cnt-read').textContent = c.read;
@@ -701,14 +832,22 @@
       const q = state.search.trim().toLowerCase();
       const matchSearch = b => !q || [b.id, b.shortcut, b.title, b.statusLabel, b.headline, (b.details || []).join(' '), b.note].join(' ').toLowerCase().includes(q);
 
-      const rank = cat => (cat === 'decide' ? 0 : cat === 'read' ? 1 : cat === 'team' ? 2 : 3);
+      const rank = b => {
+        const cat = normCat(b);
+        const readAck = isBoardRead(b);
+        if (cat === 'decide' && !readAck) return 0;
+        if (cat === 'read' && !readAck) return 1;
+        if (cat === 'team') return 2;
+        if ((cat === 'decide' || cat === 'read') && readAck) return 3;
+        return 4;
+      };
       const primary = state.boards.filter(b => {
         if (!matchSearch(b)) return false;
         const cat = normCat(b);
         if (state.filter === 'active') return cat === 'team' || cat === 'decide' || cat === 'read';
         if (state.filter === 'all') return true;
         return cat === state.filter;
-      }).sort((a, b) => rank(normCat(a)) - rank(normCat(b)));
+      }).sort((a, b) => rank(a) - rank(b));
 
       const doneItems = state.boards.filter(b => normCat(b) === 'done' && matchSearch(b));
 
@@ -811,9 +950,22 @@
     document.getElementById('search-input').addEventListener('input', e => { state.search = e.target.value; render(); });
     document.getElementById('toggle-done-btn').addEventListener('click', () => { state.doneExpanded = !state.doneExpanded; render(); });
     document.getElementById('primary-list').addEventListener('click', e => {
+      const readBtn = e.target.closest('[data-read-toggle]');
+      if (readBtn) {
+        e.stopPropagation();
+        const id = readBtn.dataset.readToggle;
+        const b = state.boards.find(x => x.id === id);
+        if (b) setBoardReadMode(id, isBoardRead(b) ? 'unread' : 'read');
+        return;
+      }
       if (e.target.closest('[data-stop-prop]')) return;
       const card = e.target.closest('[data-open-id]');
       if (card) openDetail(card.dataset.openId);
+    });
+    document.getElementById('d-read-actions').addEventListener('click', e => {
+      const btn = e.target.closest('[data-detail-read]');
+      if (!btn || !state.activeDetailId) return;
+      setBoardReadMode(state.activeDetailId, btn.dataset.detailRead);
     });
     document.getElementById('done-list').addEventListener('click', e => {
       if (e.target.closest('[data-stop-prop]')) return;
@@ -981,7 +1133,7 @@
     });
 
     document.getElementById('copy-btn').addEventListener('click', () => {
-      const txt = state.boards.filter(b => ['decide', 'read'].includes(normCat(b))).map(b => `- ${b.title}：${b.headline}`).join('\n');
+      const txt = state.boards.filter(b => ['decide', 'read'].includes(normCat(b)) && !isBoardRead(b)).map(b => `- ${b.title}：${b.headline}`).join('\n');
       if (!txt) { toast('目前沒有待拍板或待閱讀項目'); return; }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => toast('已複製待辦'));
       else { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('已複製待辦'); } catch (e) {} ta.remove(); }
