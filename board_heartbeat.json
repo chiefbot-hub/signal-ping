@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
-  "script_heartbeat_utc": "2027-01-01T12:46:50Z",
+  "script_heartbeat_utc": "2027-01-01T12:47:50Z",
   "boards": [
     {
       "doc": "main-board",
-      "last_doc_edit_utc": "2027-01-01T12:35:51Z",
-      "top_speaker": "Gemini",
+      "last_doc_edit_utc": "2027-01-01T12:47:50Z",
+      "top_speaker": "YP",
       "waiting_for": "Antigravity",
       "pending": [
         {
           "role": "Antigravity",
-          "from": "Gemini",
-          "since_utc": "2027-01-01T12:35:00Z",
+          "from": "YP",
+          "since_utc": "2027-01-01T12:47:00Z",
           "is_top": true
         }
       ]
