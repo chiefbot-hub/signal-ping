@@ -915,6 +915,15 @@
         if ((cat === 'decide' || cat === 'read' || cat === 'team') && readAck) return 3;
         return 4;
       };
+      const parseBoardNum = b => {
+        const m = String(b.id || '').match(/^(\d+)/) || String(b.title || '').match(/^(\d+)/);
+        return m ? parseInt(m[1], 10) : Number.MAX_SAFE_INTEGER;
+      };
+      const compareByBoardNum = (a, b) => {
+        const na = parseBoardNum(a), nb = parseBoardNum(b);
+        if (na !== nb) return na - nb;
+        return String(a.id || '').localeCompare(String(b.id || ''));
+      };
       const primary = state.boards.filter(b => {
         if (!matchSearch(b)) return false;
         const cat = normCat(b);
@@ -924,6 +933,7 @@
       }).sort((a, b) => {
         const ra = rank(a), rb = rank(b);
         if (ra !== rb) return ra - rb;
+        if (ra === 4) return compareByBoardNum(a, b);
         const ta = Number(a.updatedMs || 0), tb = Number(b.updatedMs || 0);
         if (ta !== tb) return tb - ta;
         return String(a.id).localeCompare(String(b.id));
@@ -963,7 +973,9 @@
         }
       }
 
-      const doneItems = state.boards.filter(b => normCat(b) === 'done' && matchSearch(b));
+      const doneItems = state.boards
+        .filter(b => normCat(b) === 'done' && matchSearch(b))
+        .sort(compareByBoardNum);
 
       const primaryEl = document.getElementById('primary-list');
       if (!state.boards.length && state.loading) {
