@@ -640,6 +640,7 @@
       lastHeartbeatMap: null,
       boardFingerprints: {},
       hasLoadedOnce: false,
+      lastSyncAt: 0,
       justUpdatedIds: {},
       queuedRefresh: null,
       retryTimer: null,
@@ -1124,6 +1125,7 @@
         }
 
         state.boards = nextBoards;
+        state.lastSyncAt = Date.now();
         document.getElementById('sync-pill').textContent = ((res.data && res.data.refreshedAt) || '').slice(-5) || '--:--';
         render();
         consumePendingOpenBoard();
@@ -1320,6 +1322,7 @@
         state.pin = val;
         writeStorage(PIN_KEY, val);
         state.boards = (res.data && res.data.boards) || [];
+        state.lastSyncAt = Date.now();
         document.getElementById('sync-pill').textContent = ((res.data && res.data.refreshedAt) || '').slice(-5) || '--:--';
         document.getElementById('pin-modal').classList.add('hidden');
         render();
@@ -1360,8 +1363,11 @@
     });
 
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && state.hackathon) {
-        pollSignal();
+      if (!document.hidden) {
+        if (state.hackathon) pollSignal();
+        if (state.pin && Date.now() - (state.lastSyncAt || 0) >= 60000) {
+          refreshCloud(false, false, { silentHighlight: true });
+        }
       }
     });
 
