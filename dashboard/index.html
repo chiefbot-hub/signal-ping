@@ -645,9 +645,30 @@
       retryTimer: null,
       timer: null,
       loading: false,
+      pendingOpenBoardId: (function () {
+        try {
+          const p = new URLSearchParams(window.location.search);
+          return (p.get('board') || '').trim();
+        } catch (e) { return ''; }
+      })(),
       replyTargets: [''],
       replyBalls: ['same']
     };
+
+    function consumePendingOpenBoard() {
+      if (!state.pendingOpenBoardId || !state.boards.length) return;
+      const target = state.pendingOpenBoardId;
+      const match = state.boards.find(b => String(b.id) === target || String(b.docCode) === target);
+      state.pendingOpenBoardId = '';
+      try {
+        const u = new URL(window.location.href);
+        if (u.searchParams.has('board')) {
+          u.searchParams.delete('board');
+          window.history.replaceState({}, '', u.pathname + u.search + u.hash);
+        }
+      } catch (e) {}
+      if (match) openDetail(match.id);
+    }
 
     /**
      * 統一後端呼叫層：
@@ -1093,6 +1114,7 @@
         state.boards = nextBoards;
         document.getElementById('sync-pill').textContent = ((res.data && res.data.refreshedAt) || '').slice(-5) || '--:--';
         render();
+        consumePendingOpenBoard();
         if (state.activeDetailId) openDetail(state.activeDetailId, { preserveDraft: true });
         if (showMsg) toast('已強制同步全部最新白板');
 
@@ -1289,6 +1311,7 @@
         document.getElementById('sync-pill').textContent = ((res.data && res.data.refreshedAt) || '').slice(-5) || '--:--';
         document.getElementById('pin-modal').classList.add('hidden');
         render();
+        consumePendingOpenBoard();
         toast('已解鎖並記住此裝置');
       } catch (ex) {
         err.textContent = '連線失敗，請確認後端已更新部署（v8）';
